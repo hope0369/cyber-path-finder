@@ -1,0 +1,1785 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cyber Path Finder</title>
+<meta name="description" content="An honest, self-guided career path chooser for new cybersecurity graduates.">
+<style>
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #eff1f4;
+  --text: #13161b;
+  --muted: #586070;
+  --border: #dce0e6;
+  --accent: #2563d9;
+  --accent-ink: #ffffff;
+  --accent-soft: #e5edfc;
+  --good: #17805a;
+  --good-soft: #e3f4ec;
+  --warn: #9a5b00;
+  --warn-soft: #fff3df;
+  --pip-off: #d5dae1;
+  --shadow: 0 1px 2px rgba(16,24,40,.05), 0 4px 16px rgba(16,24,40,.06);
+  --radius: 14px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1015;
+    --surface: #151a21;
+    --surface-2: #1c222b;
+    --text: #e7eaef;
+    --muted: #9aa3b1;
+    --border: #2a313b;
+    --accent: #6ea0ff;
+    --accent-ink: #0d1015;
+    --accent-soft: #1a2640;
+    --good: #4cc790;
+    --good-soft: #13291f;
+    --warn: #f0b45c;
+    --warn-soft: #2a2113;
+    --pip-off: #313945;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1015;
+  --surface: #151a21;
+  --surface-2: #1c222b;
+  --text: #e7eaef;
+  --muted: #9aa3b1;
+  --border: #2a313b;
+  --accent: #6ea0ff;
+  --accent-ink: #0d1015;
+  --accent-soft: #1a2640;
+  --good: #4cc790;
+  --good-soft: #13291f;
+  --warn: #f0b45c;
+  --warn-soft: #2a2113;
+  --pip-off: #313945;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); }
+a:hover { text-decoration-thickness: 2px; }
+h1, h2, h3, h4 { line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2em; }
+li + li { margin-top: .35em; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+
+/* Header */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar .wrap { display: flex; align-items: center; gap: 12px; height: 56px; }
+.brand { font-weight: 700; display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text); }
+.brand-mark {
+  width: 26px; height: 26px; border-radius: 7px; background: var(--accent); color: var(--accent-ink);
+  display: grid; place-items: center; font-size: 13px; font-weight: 800;
+}
+.nav { margin-left: auto; display: flex; gap: 4px; align-items: center; }
+.nav a { color: var(--muted); text-decoration: none; font-size: 14px; padding: 6px 10px; border-radius: 8px; }
+.nav a:hover { color: var(--text); background: var(--surface-2); }
+.icon-btn {
+  border: 1px solid var(--border); background: var(--surface); border-radius: 8px;
+  width: 34px; height: 34px; display: grid; place-items: center; cursor: pointer;
+}
+.icon-btn svg { width: 16px; height: 16px; }
+@media (max-width: 640px) { .nav a.hide-sm { display: none; } }
+
+/* Hero */
+.hero { padding: 48px 0 28px; }
+.hero h1 { font-size: clamp(28px, 5vw, 44px); max-width: 18ch; }
+.hero .lede { color: var(--muted); font-size: 18px; margin-top: 14px; max-width: 62ch; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 15px;
+  border: 1px solid var(--border); background: var(--surface); text-decoration: none; color: var(--text);
+}
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.small { padding: 6px 12px; font-size: 14px; }
+.btn.ghost { background: transparent; }
+
+.notice {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: var(--warn-soft); color: var(--text); border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+  border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-top: 24px; max-width: 760px;
+}
+.notice strong { color: var(--warn); }
+.verify {
+  display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
+  color: var(--warn); background: var(--warn-soft); border-radius: 5px; padding: 1px 6px; vertical-align: 2px; white-space: nowrap;
+}
+
+section { padding: 28px 0; }
+.section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.section-head h2 { font-size: 24px; }
+.section-head p { color: var(--muted); margin-top: 4px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+/* Quiz */
+#quiz[hidden] { display: none; }
+.quiz { padding: 24px; max-width: 760px; }
+.progress { height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
+.progress span { display: block; height: 100%; background: var(--accent); transition: width .25s ease; }
+.q-step { font-size: 13px; color: var(--muted); font-weight: 600; }
+.q-title { font-size: 21px; margin: 6px 0 16px; }
+.options { display: grid; gap: 10px; }
+.option {
+  text-align: left; cursor: pointer; border: 1px solid var(--border); background: var(--surface);
+  border-radius: 11px; padding: 12px 14px; display: block; width: 100%;
+}
+.option:hover { border-color: var(--accent); background: var(--accent-soft); }
+.option.selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.option b { display: block; }
+.option small { color: var(--muted); font-size: 14px; }
+.quiz-foot { display: flex; justify-content: space-between; margin-top: 18px; gap: 10px; }
+
+.results h3 { font-size: 21px; }
+.results > p { color: var(--muted); margin-top: 6px; }
+.match-list { display: grid; gap: 12px; margin-top: 18px; }
+.match {
+  border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px;
+  background: var(--surface);
+}
+.match.top { border-color: var(--good); box-shadow: inset 0 0 0 1px var(--good); }
+.match-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.match-head h4 { font-size: 17px; }
+.fit { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: var(--good-soft); color: var(--good); white-space: nowrap; }
+.match p { color: var(--muted); font-size: 14px; }
+.match-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Grid of cards */
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.chip-toggle { border: 1px solid var(--border); background: var(--surface); border-radius: 99px; padding: 5px 12px; font-size: 14px; cursor: pointer; }
+.chip-toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow); overflow: hidden; position: relative; scroll-margin-top: 112px;
+  border-top: 3px solid var(--hue);
+}
+.card.is-match { box-shadow: var(--shadow), 0 0 0 2px var(--good); }
+.card.dim { opacity: .55; }
+.card.open { grid-column: 1 / -1; opacity: 1; }
+.card-head {
+  all: unset; box-sizing: border-box; display: grid; gap: 10px; padding: 16px 16px 14px; width: 100%; cursor: pointer;
+}
+.card-head:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: var(--radius); }
+.card-title-row { display: flex; align-items: flex-start; gap: 10px; }
+.monogram {
+  flex: none; width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center;
+  font-weight: 800; font-size: 13px; color: var(--hue); background: color-mix(in srgb, var(--hue) 15%, transparent);
+}
+.card h3 { font-size: 17px; }
+.tagline { color: var(--muted); font-size: 14px; margin-top: 2px; }
+.card-meta { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); gap: 8px; flex-wrap: wrap; }
+.card-meta b { color: var(--text); font-weight: 650; }
+.expand-hint { font-size: 13px; color: var(--accent); font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+.expand-hint svg { width: 14px; height: 14px; transition: transform .2s; }
+.card.open .expand-hint svg { transform: rotate(180deg); }
+.match-badge {
+  position: absolute; top: 12px; right: 12px; font-size: 11px; font-weight: 700; color: var(--good);
+  background: var(--good-soft); padding: 2px 8px; border-radius: 99px;
+}
+
+.meters { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+.meter { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.pips { display: inline-flex; gap: 3px; }
+.pips i { width: 9px; height: 9px; border-radius: 3px; background: var(--pip-off); display: block; }
+.pips i.on { background: var(--hue, var(--accent)); }
+
+/* Detail */
+.detail { border-top: 1px solid var(--border); padding: 20px 16px 22px; }
+.detail[hidden] { display: none; }
+.detail-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; }
+@media (max-width: 820px) { .detail-grid { grid-template-columns: 1fr; } }
+.block + .block { margin-top: 20px; }
+.block h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 8px; }
+.block ul { font-size: 15px; }
+.mindset { margin-top: 10px; font-size: 15px; padding: 10px 12px; border-left: 3px solid var(--hue); background: var(--surface-2); border-radius: 0 8px 8px 0; }
+.job-box { background: var(--surface-2); border-radius: 12px; padding: 14px; display: grid; gap: 10px; }
+.job-box .label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.job-box .salary { font-size: 22px; font-weight: 750; }
+.roadmap { list-style: none; padding: 0; counter-reset: step; }
+.roadmap li { position: relative; padding-left: 38px; counter-increment: step; }
+.roadmap li + li { margin-top: 12px; }
+.roadmap li::before {
+  content: counter(step); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%;
+  background: color-mix(in srgb, var(--hue) 16%, transparent); color: var(--hue); font-weight: 800; font-size: 13px;
+  display: grid; place-items: center;
+}
+.roadmap b { display: inline; }
+.cost { font-size: 12px; font-weight: 700; color: var(--muted); border: 1px solid var(--border); border-radius: 5px; padding: 0 5px; margin-left: 4px; white-space: nowrap; }
+.roadmap p { font-size: 14px; color: var(--muted); margin-top: 2px; }
+.res-list { list-style: none; padding: 0; display: grid; gap: 8px; }
+.res-list li { margin: 0; font-size: 14px; }
+.res-list a { font-weight: 600; }
+.res-list span { color: var(--muted); }
+.phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (max-width: 640px) { .phases { grid-template-columns: 1fr; } }
+.phase { background: var(--surface-2); border-radius: 10px; padding: 12px; }
+.phase h5 { font-size: 13px; margin: 0 0 6px; color: var(--hue); }
+.phase ul { font-size: 14px; padding-left: 1.1em; }
+.tradeoffs li { font-size: 15px; }
+.ai-note { font-size: 14px; background: var(--accent-soft); border-radius: 10px; padding: 12px 14px; }
+.ai-note b { color: var(--accent); }
+.detail-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+.spotlight {
+  font-size: 14px; border: 1px solid color-mix(in srgb, var(--hue) 40%, transparent);
+  background: color-mix(in srgb, var(--hue) 8%, var(--surface)); border-radius: 10px; padding: 12px 14px;
+}
+.spotlight b { color: var(--hue); }
+.toolbar .sep { width: 1px; height: 20px; background: var(--border); margin: 0 2px; }
+
+/* Tabs */
+.tabrow {
+  max-width: 1120px; margin: 0 auto; padding: 0 16px; display: flex; gap: 2px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.tabrow::-webkit-scrollbar { display: none; }
+.tabrow a {
+  flex: none; padding: 9px 12px; font-size: 14px; font-weight: 600; color: var(--muted);
+  text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap;
+}
+.tabrow a:hover { color: var(--text); }
+.tabrow a[aria-current="page"] { color: var(--text); border-bottom-color: var(--accent); }
+.tab-hidden { display: none !important; }
+section { scroll-margin-top: 112px; }
+.more-panel { padding: 14px 16px; font-size: 14px; color: var(--muted); }
+.more-panel b { color: var(--text); }
+
+/* One small step, progress, interview Q&A */
+.one-thing {
+  background: var(--good-soft); border: 1px solid color-mix(in srgb, var(--good) 35%, transparent);
+  border-radius: 12px; padding: 12px 14px; margin-bottom: 20px;
+}
+.one-thing .ot-label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--good); margin-bottom: 2px; }
+.one-thing p { font-size: 15px; }
+.getin { font-size: 13px; color: var(--muted); }
+.progf { font-size: 12px; font-weight: 700; color: var(--good); background: var(--good-soft); padding: 1px 8px; border-radius: 99px; }
+.progf:empty, .prog-count:empty { display: none; }
+.prog-count { text-transform: none; letter-spacing: 0; font-weight: 700; color: var(--good); margin-left: 6px; }
+.prog-note { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.checks { list-style: none; padding-left: 0 !important; }
+.checks label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.checks input { margin-top: 4px; flex: none; accent-color: var(--hue); width: 16px; height: 16px; }
+.checks input:checked + span { text-decoration: line-through; color: var(--muted); }
+.qa { display: grid; gap: 8px; }
+.qa details { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.qa summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+.qa p { font-size: 14px; color: var(--muted); margin-top: 6px; }
+.tryout { margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: var(--accent-soft); }
+.tryout h4 { font-size: 16px; margin-bottom: 4px; }
+.tryout p, .tryout li { font-size: 14px; }
+.tryout ol { margin: 8px 0; }
+
+/* Switch map */
+.moves { display: grid; gap: 10px; }
+.move { display: grid; grid-template-columns: 210px 24px 1fr; align-items: center; gap: 10px; padding: 12px 16px; }
+.move .from { font-weight: 700; }
+.move .arrow { color: var(--muted); text-align: center; }
+.move .to { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.move .note { font-size: 13px; color: var(--muted); }
+.chip-link { border: 1px solid var(--border); background: var(--surface-2); border-radius: 99px; padding: 4px 12px; font-size: 14px; cursor: pointer; }
+.chip-link:hover { border-color: var(--accent); color: var(--accent); }
+@media (max-width: 640px) { .move { grid-template-columns: 1fr; gap: 6px; } .move .arrow { display: none; } }
+
+/* Job search */
+.jobs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 14px; }
+.fixes { list-style: none; padding: 0; display: grid; gap: 10px; }
+.fixes li { margin: 0; }
+.fixes .prob { font-weight: 650; display: block; color: var(--text); }
+.found ol { font-size: 14px; color: var(--muted); }
+
+/* Glossary */
+.gloss { text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-color: var(--muted); cursor: help; }
+.tip {
+  position: fixed; z-index: 50; display: none; pointer-events: none;
+  max-width: min(300px, calc(100vw - 16px)); background: var(--text); color: var(--bg);
+  font-size: 13px; line-height: 1.45; padding: 8px 10px; border-radius: 8px; box-shadow: var(--shadow);
+}
+
+/* Compare */
+.compare { padding: 18px; }
+.compare-pickers { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+.compare-pickers .vs { color: var(--muted); font-weight: 700; font-size: 14px; }
+select {
+  font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 9px 12px; width: 100%; min-width: 0;
+}
+.cmp { margin-top: 18px; display: grid; grid-template-columns: 170px 1fr 1fr; }
+.cmp > div { padding: 12px; border-top: 1px solid var(--border); font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
+.cmp .rl { color: var(--muted); font-weight: 650; font-size: 13px; }
+.cmp .ch { font-weight: 700; font-size: 16px; border-top: none; }
+.cmp .ch small { display: block; color: var(--muted); font-weight: 400; font-size: 13px; margin-top: 2px; }
+.cmp ol, .cmp ul { padding-left: 1.1em; }
+@media (max-width: 640px) {
+  .compare-pickers { grid-template-columns: 1fr; }
+  .compare-pickers .vs { text-align: center; }
+  .cmp { grid-template-columns: 1fr 1fr; }
+  .cmp .rl { grid-column: 1 / -1; background: var(--surface-2); padding: 6px 10px; border-radius: 6px; margin-top: 10px; border-top: none; }
+  .cmp .rl.blank { display: none; }
+  .cmp > div { padding: 10px 8px; }
+}
+
+/* Foundations */
+.found-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.found { padding: 16px; }
+.found h3 { font-size: 16px; margin-bottom: 6px; }
+.found p, .found li { font-size: 14px; color: var(--muted); }
+.found ul { margin-top: 4px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin-top: 10px; }
+
+footer { border-top: 1px solid var(--border); margin-top: 32px; padding: 24px 0 40px; color: var(--muted); font-size: 13px; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="brand-mark">CP</span>Cyber Path Finder</a>
+    <nav class="nav" aria-label="Display">
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle color theme" title="Toggle theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </nav>
+  </div>
+  <nav class="tabrow" aria-label="Sections">
+    <a href="#top" data-tabname="home" aria-current="page">Find your path</a>
+    <a href="#compare" data-tabname="compare">Compare</a>
+    <a href="#switch" data-tabname="switch">Switching later</a>
+    <a href="#jobs" data-tabname="jobs">Interviews</a>
+    <a href="#ladder" data-tabname="ladder">Where paths lead</a>
+  </nav>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <div class="hero" id="quiz-start" data-tab="home">
+      <h1>Not sure which cybersecurity path is yours? That's normal.</h1>
+      <p class="lede">Lots of graduates feel this way, and you don't have to get it perfect. Your first job is a starting point, not a life sentence: people switch specialties all the time. Answer five quick questions to see which paths fit you, or browse all eleven. Every path comes with an honest picture of the work, one small thing to try this week and a 90-day plan.</p>
+      <div class="hero-actions">
+        <button class="btn primary" type="button" id="startQuiz">Take the 2-minute quiz</button>
+        <a class="btn" href="#paths">Browse all 11 paths</a>
+      </div>
+      <div class="notice" role="note">
+        <span aria-hidden="true">⚠️</span>
+        <span><strong>Verify current figures.</strong> Salaries, cert prices and cert requirements change often. Everything here reflects the US market as of late 2026 and is a rough guide. Check current job postings in your area before making decisions.</span>
+      </div>
+    </div>
+
+    <section id="quiz" data-tab="home" hidden aria-live="polite">
+      <div class="panel quiz" id="quizPanel"></div>
+    </section>
+
+    <section id="paths" data-tab="home">
+      <div class="section-head">
+        <div>
+          <h2>The paths</h2>
+          <p>Grouped by what you'd spend your days doing: attacking, defending, building or governing. Click any card for the full guide. Terms with a dotted underline show a quick explanation when you hover over or tap them.</p>
+        </div>
+        <div class="toolbar" id="gridToolbar"></div>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="legend">
+        <span><b>Entry openings:</b> more pips = easier to land a first role</span>
+        <span><b>Coding:</b> how much you'll write</span>
+        <span><b>Pressure:</b> urgency, shifts, on-call</span>
+        <span><b>Burnout risk:</b> typical, not universal</span>
+      </div>
+    </section>
+
+    <section id="switch" data-tab="switch">
+      <div class="section-head">
+        <div>
+          <h2>You can switch later</h2>
+          <p>Your first job doesn't lock you in. Security people change specialties all the time because the core skills (networking, logs, scripting, clear writing) carry over everywhere. Pick a reasonable starting point and adjust as you learn what you enjoy. Tap any path to open its guide.</p>
+        </div>
+      </div>
+      <div class="moves" id="moves"></div>
+    </section>
+
+    <section id="compare" data-tab="compare">
+      <div class="section-head">
+        <div>
+          <h2>Compare two paths</h2>
+          <p>See two paths side by side.</p>
+        </div>
+      </div>
+      <div class="panel compare">
+        <div class="compare-pickers">
+          <select id="cmpA" aria-label="First path"></select>
+          <span class="vs">vs</span>
+          <select id="cmpB" aria-label="Second path"></select>
+        </div>
+        <div class="cmp" id="cmpTable"></div>
+      </div>
+    </section>
+
+    <section id="jobs" data-tab="jobs">
+      <div class="section-head">
+        <div>
+          <h2>Getting interviews, and getting through them</h2>
+          <p>If you're applying and hearing nothing, you're not alone, and it probably isn't because you're doing something wrong. Entry-level security hiring is crowded. These changes make the biggest difference. Each path's guide on the Find your path tab also lists the interview questions you're likely to hear.</p>
+        </div>
+      </div>
+      <div class="jobs-grid">
+        <div class="panel found">
+          <h3>Why applications get no reply, and what to do</h3>
+          <ul class="fixes">
+            <li><span class="prob">Only applying to jobs with "security" in the title.</span>Also apply to IT support, sysadmin, network and cloud roles. They lead into security and are much easier to land.</li>
+            <li><span class="prob">A resume that lists coursework but nothing you've built.</span>Add 2–3 projects with a one-line result each, e.g. "Built a home SIEM lab and wrote 5 detections for common attacks."</li>
+            <li><span class="prob">Applying only through job boards.</span>Referrals get far more replies. Go to BSides and local meetups, and ask people for a 15-minute chat about their work, not for a job.</li>
+            <li><span class="prob">One generic resume for everything.</span>Use the job posting's key terms (truthfully) so applicant tracking systems and recruiters can see the match.</li>
+            <li><span class="prob">Waiting until you feel "ready."</span>If you meet most of the core requirements, apply. Job posts are wish lists.</li>
+            <li><span class="prob">Giving up after a few weeks.</span>Plan for a search that takes months. Track your applications in a spreadsheet so you can see what's working.</li>
+          </ul>
+        </div>
+        <div class="panel found">
+          <h3>Answering "tell me about a project"</h3>
+          <p>This works even if you've never had a security job. A home lab counts.</p>
+          <ol>
+            <li><b>What and why:</b> "I wanted to understand how attackers move through Active Directory, so I built a lab."</li>
+            <li><b>What you did:</b> the setup, tools and steps, kept short.</li>
+            <li><b>What went wrong:</b> a problem you hit and how you solved it. Interviewers love this part.</li>
+            <li><b>What you learned,</b> or what you'd do differently next time.</li>
+            <li><b>Proof:</b> "The full writeup is on my GitHub."</li>
+          </ol>
+        </div>
+        <div class="panel found">
+          <h3>Before each interview</h3>
+          <ul>
+            <li>Re-read the job posting and pick 2 of your projects that match it.</li>
+            <li>Prepare a 60-second "about me" that ends with why you want this role.</li>
+            <li>Practice explaining one technical idea out loud to a friend who isn't technical.</li>
+            <li>Prepare 2 questions for them, e.g. "What does a new analyst's first month look like?"</li>
+            <li>It's fine to say "I don't know, but here's how I'd find out." Interviewers respect it.</li>
+          </ul>
+        </div>
+        <div class="panel found">
+          <h3>When rejection hurts</h3>
+          <p>Rejections and silence are normal in this market, and they usually reflect how many people applied, not your worth. Ask for feedback when you can, keep building one project at a time, and talk to people who've been through it. The security community is friendlier and more willing to help than it looks from outside.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="ladder" data-tab="ladder">
+      <div class="section-head">
+        <div>
+          <h2>Where these paths lead</h2>
+          <p>Titles vary a lot between employers, and the same job can go by three different names, so search postings by skills, not just titles. These are common next steps after 3–10 years.</p>
+        </div>
+      </div>
+      <div class="found-grid">
+        <div class="panel found">
+          <h3>Architecture</h3>
+          <p><b>Security Architect, Enterprise Security Architect, Security Solution Architect, Cloud Architect.</b> They design security across whole systems or the whole business. People usually get here from security engineering, AppSec or cloud after many years. It takes broad technical knowledge and the ability to explain it to business leaders.</p>
+        </div>
+        <div class="panel found">
+          <h3>Management</h3>
+          <p><b>SOC Manager, GRC Manager, Head of Security, CISO.</b> They lead teams, budgets and strategy. You can get here from any path, though most commonly from SOC, IR or GRC. People skills matter as much as technical depth.</p>
+        </div>
+        <div class="panel found">
+          <h3>Senior specialist</h3>
+          <p><b>Principal Pentester, Red Team Lead, Staff Detection Engineer, Principal Researcher.</b> These are for people who want to stay hands-on. Many companies have technical career tracks that pay as well as management.</p>
+        </div>
+        <div class="panel found">
+          <h3>Assurance and audit</h3>
+          <p><b>Security Controls Assessor, Cyber Security Auditor, PCI QSA, Common Criteria Evaluator.</b> They check that controls exist and actually work. These roles usually grow out of GRC, and some require a formal qualification (QSA status comes from the PCI Security Standards Council).</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="foundations" data-tab="home">
+      <div class="section-head">
+        <div>
+          <h2>Whatever you choose, start here</h2>
+          <p>These matter on every path, and you don't need to pick a path before working on them.</p>
+        </div>
+      </div>
+      <div class="found-grid">
+        <div class="panel found">
+          <h3>The fundamentals every path uses</h3>
+          <ul>
+            <li>Networking: TCP/IP, DNS, HTTP, subnetting</li>
+            <li>Linux command line, plus Windows and Active Directory</li>
+            <li>One scripting language (Python first)</li>
+            <li>Cloud basics in AWS or Azure</li>
+            <li>Clear writing</li>
+          </ul>
+        </div>
+        <div class="panel found">
+          <h3>IT first is not a failure</h3>
+          <p>Helpdesk, sysadmin and network jobs are where many strong security people started. A year spent fixing real systems often beats a year of applying to security jobs without one.</p>
+        </div>
+        <div class="panel found">
+          <h3>Show work, don't stack certs</h3>
+          <p>One baseline cert, one path-specific cert and two or three public projects (writeups, detections, a GitHub repo) will beat a long list of certs. Hiring managers want to see how you think.</p>
+        </div>
+        <div class="panel found">
+          <h3>Meet people</h3>
+          <p>BSides conferences, local OWASP, ISSA and ISC2 chapters, and community Discords are where referrals come from. Many first security jobs come through someone the candidate met.</p>
+        </div>
+        <div class="panel found">
+          <h3>US government and defense</h3>
+          <p>These employers hire many juniors. Expect DoD 8140 cert requirements (Security+ is the common one). Clearances can take months, but a cleared junior is much easier to place. Citizenship rules apply.</p>
+        </div>
+        <div class="panel found">
+          <h3>Plan for a long search</h3>
+          <p>Entry-level security hiring is competitive in 2026. Applying for months is normal and doesn't mean you're failing. Apply to SOC, IT and junior roles alongside your target path, and keep building skills while you search.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="more" data-tab="home">
+      <p class="panel more-panel"><b>More when you're ready:</b> <a href="#compare">Compare two paths</a> · <a href="#switch">Switching paths later</a> · <a href="#jobs">Getting interviews</a> · <a href="#ladder">Where paths lead</a></p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>About certs.</strong> Cost tiers: <b>$</b> under $300 · <b>$$</b> $300–$1,000 · <b>$$$</b> $1,000–$3,000 · <b>$$$$</b> above $3,000 with training (e.g. SANS/GIAC). Exam versions, prices and renewal rules change. Check the vendor's site before you buy, and ask about student discounts.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var COST_NOTE = "verify current figures";
+
+  var PATHS = [
+    {
+      id: "pentest", short: "Pentest / Red Team", name: "Penetration Tester / Red Team", mono: "PT", hue: "#e5484d",
+      tagline: "Get paid to break in, then explain how to stop it.",
+      spotlight: "<b>OSCP in 2026:</b> 100 points, 70 to pass. The exam has three standalone machines worth 20 points each, plus a 40-point Active Directory set that starts from an assumed breach. Bonus points were removed in Nov 2024, and AI tools are banned during the exam. Recent passers typically rooted 60–90 practice machines first.",
+      meters: { entry: 2, coding: 3, pressure: 2, burnout: 3 },
+      day: [
+        "Scoping calls and rules of engagement before anything gets touched.",
+        "Engagements: external and internal networks, web apps, Active Directory, sometimes social engineering or physical tests.",
+        "Chaining small weaknesses (a weak password, a misconfigured share) into real impact.",
+        "Writing the report, which is often 30–50% of the job. Clients pay for clear findings and fixes.",
+        "Red team roles, which usually come later, run longer, stealthier campaigns that test detection, not only vulnerabilities."
+      ],
+      skills: [
+        "Networking (TCP/IP, DNS, SMB, HTTP) and Linux and Windows internals",
+        "Active Directory attacks (Kerberos abuse, ACL abuse, relaying)",
+        "Web app testing (OWASP Top 10, Burp Suite)",
+        "Python, Bash and PowerShell to adapt tools and exploits",
+        "Clear technical writing for non-technical readers"
+      ],
+      mindset: "Curious, persistent and comfortable being stuck for hours. Suits people who enjoy puzzles and can explain them to people who don't hack.",
+      firstJob: "Junior Penetration Tester or Associate Security Consultant. Many testers spend 1–2 years in a SOC, sysadmin or helpdesk role first.",
+      salary: "$70k–$100k",
+      certs: [
+        { n: "Security+", c: "$$", p: "Baseline. Required for many US government and defense contractor roles (DoD 8140). Optional if you're going straight into private consulting." },
+        { n: "eJPT or PJPT", c: "$", p: "Cheap, practical first offensive cert that proves you can do the basics end to end." },
+        { n: "OSCP (or PNPT / HTB CPTS)", c: "$$$", p: "OSCP is still the cert HR filters name most often. Passing the exam gives you both OSCP, which never expires, and OSCP+, which is valid for 3 years and renewable. PNPT and CPTS are respected, cheaper and very practical alternatives." }
+      ],
+      res: [
+        { n: "TryHackMe: Jr Penetration Tester path", u: "https://tryhackme.com", d: "guided, beginner-friendly (free tier + student pricing)" },
+        { n: "PortSwigger Web Security Academy", u: "https://portswigger.net/web-security", d: "the best free web hacking labs" },
+        { n: "Hack The Box + HTB Academy", u: "https://academy.hackthebox.com", d: "boxes plus structured modules (cheap student plan)" },
+        { n: "OffSec Proving Grounds Practice", u: "https://www.offsec.com/labs/", d: "the platform recent OSCP passers mention most (about $19/mo; PG Play is the free tier)" },
+        { n: "TJ Null and Lainkusanagi OSCP-like lists", d: "community lists of exam-style practice machines (search by name)" },
+        { n: "OverTheWire: Bandit", u: "https://overthewire.org/wargames/bandit/", d: "free Linux fundamentals" }
+      ],
+      ninety: [
+        ["Days 1–30", ["Get fluent with the Linux CLI and networking (OverTheWire Bandit, TryHackMe Pre-Security).", "Set up a lab: Kali plus a couple of vulnerable VMs."]],
+        ["Days 31–60", ["Finish the TryHackMe Jr Penetration Tester path or HTB Academy's pentest modules.", "Root 10 easy machines from the TJ Null or Lainkusanagi lists and write a short writeup for each."]],
+        ["Days 61–90", ["Build a small Active Directory lab (1 DC, 2 clients) and practice the assumed-breach chain: BloodHound, Kerberoasting, lateral movement, domain compromise. Learn to pivot with Ligolo-ng.", "Take eJPT or PJPT, publish 3 polished writeups and apply to SOC and junior tester roles at the same time."]]
+      ],
+      trade: [
+        "The most oversubscribed path among new grads, with far more applicants than junior openings. Plan a route through SOC or IT if you need one.",
+        "Consulting means billable-hour targets, tight deadlines and sometimes travel.",
+        "Report writing takes up a large, unglamorous share of the work.",
+        "Less on-call than defensive roles. Burnout usually comes from back-to-back engagements and constant upskilling."
+      ],
+      ai: "AI speeds up recon, scripting and report drafting. Demand is moving toward testers who can also assess AI and LLM applications (prompt injection, agent abuse). Juniors who only run scanners are the most exposed."
+    },
+    {
+      id: "soc", short: "SOC / Blue Team", name: "SOC Analyst / Blue Team", mono: "SOC", hue: "#3e8ef7",
+      tagline: "The front line: spot the real attack in a flood of alerts.",
+      meters: { entry: 4, coding: 2, pressure: 4, burnout: 4 },
+      day: [
+        "Triage alerts from SIEM and EDR tools (Splunk, Microsoft Sentinel, CrowdStrike, Elastic) and decide which are real.",
+        "Investigate suspicious logins, reported phishing and endpoint detections, and escalate confirmed incidents.",
+        "Document every ticket so the next shift can pick it up cleanly.",
+        "Tune noisy detections and write queries (SPL or KQL) to hunt for threats.",
+        "Often shift-based (days, nights, weekends), especially at MSSPs."
+      ],
+      skills: [
+        "Log analysis: Windows Event IDs, Sysmon, firewall, proxy and cloud logs",
+        "SIEM query languages (SPL, KQL)",
+        "Phishing and email header analysis",
+        "Networking and packet basics (Wireshark)",
+        "Recognizing MITRE ATT&CK techniques on sight"
+      ],
+      mindset: "Spots patterns, stays calm under volume and takes disciplined notes. Suits skeptics who verify before they conclude.",
+      firstJob: "SOC Analyst I (Tier 1), Security Analyst or Security Operations Analyst. MSSPs hire the most juniors.",
+      salary: "$55k–$80k",
+      certs: [
+        { n: "Security+", c: "$$", p: "The entry cert SOC postings ask for most." },
+        { n: "CySA+ or BTL1", c: "$$", p: "CySA+ helps with HR filters. BTL1 is hands-on and well regarded by practitioners." },
+        { n: "SC-200, Splunk Core User, OSDA or GCIH", c: "$–$$$$", p: "Pick the tool your target employers use. OffSec's OSDA (SOC-200) is a hands-on option, and GCIH is the gold standard if an employer pays for it." }
+      ],
+      res: [
+        { n: "TryHackMe: SOC Level 1 path", u: "https://tryhackme.com", d: "structured blue-team fundamentals" },
+        { n: "Blue Team Labs Online", u: "https://blueteamlabs.online", d: "investigation challenges (free tier)" },
+        { n: "LetsDefend", u: "https://letsdefend.io", d: "simulated SOC alert queue (free tier)" },
+        { n: "CyberDefenders", u: "https://cyberdefenders.org", d: "free blue-team labs" },
+        { n: "Antisyphon Training", u: "https://www.antisyphontraining.com", d: "pay-what-you-can live courses" }
+      ],
+      ninety: [
+        ["Days 1–30", ["Learn Windows logging: the key Event IDs (4624, 4625, 4688, 4720…) and Sysmon.", "Schedule or pass Security+."]],
+        ["Days 31–60", ["Complete TryHackMe SOC Level 1 and 15 LetsDefend or BTLO investigations.", "Install Splunk Free or Elastic at home and ingest your own logs."]],
+        ["Days 61–90", ["Write 3 Sigma detection rules with short explanations and publish them on GitHub.", "Apply widely to SOC and MSSP roles, and practice walking through an investigation out loud."]]
+      ],
+      trade: [
+        "The most entry-level openings, but also the most applicants. MSSP roles are the easiest to land.",
+        "Shift work, nights and weekends are common in your first years.",
+        "Alert fatigue is real: high-volume, repetitive triage makes burnout likely in understaffed SOCs.",
+        "A strong launchpad. Many DFIR, threat intel and detection engineers started here."
+      ],
+      ai: "AI copilots now pre-triage and summarize many Tier 1 alerts, so pure click-through triage work is shrinking. Analysts who can query, investigate and tune detections remain in demand."
+    },
+    {
+      id: "dfir", short: "DFIR", name: "Incident Response & Digital Forensics (DFIR)", mono: "IR", hue: "#f76b15",
+      tagline: "When the breach happens, find out what, how and how bad.",
+      meters: { entry: 2, coding: 2, pressure: 5, burnout: 4 },
+      day: [
+        "Lead or support live incidents such as ransomware, business email compromise and insider threats.",
+        "Collect and analyze evidence: disk images, memory dumps, event logs, cloud audit logs.",
+        "Build timelines of attacker activity and work out what was touched.",
+        "Write reports that lawyers, executives, insurers or courts may read.",
+        "Between incidents: tabletop exercises, playbooks, threat hunting and tool building."
+      ],
+      skills: [
+        "Windows forensic artifacts (registry, prefetch, amcache, event logs)",
+        "Memory forensics (Volatility)",
+        "Timeline analysis (Eric Zimmerman tools, Plaso)",
+        "Cloud and Microsoft 365 investigations",
+        "Chain of custody and precise documentation"
+      ],
+      mindset: "Calm in chaos, obsessed with detail and able to explain clearly under pressure. Suits people who love detective work.",
+      firstJob: "Junior Incident Responder, DFIR Analyst or Forensic Examiner, usually after 1–2 years in a SOC. Consulting firms and insurers' IR panels also hire.",
+      salary: "$65k–$95k",
+      certs: [
+        { n: "Security+", c: "$$", p: "Baseline." },
+        { n: "BTL1 or CCD", c: "$$", p: "Affordable, hands-on proof that you can investigate." },
+        { n: "GCIH → GCFA / GCFE", c: "$$$$", p: "The most respected DFIR certs. Very expensive, so aim for employer sponsorship." }
+      ],
+      res: [
+        { n: "CyberDefenders", u: "https://cyberdefenders.org", d: "endpoint, memory and network forensics labs" },
+        { n: "13Cubed (YouTube)", u: "https://www.youtube.com/@13Cubed", d: "free, excellent Windows forensics series" },
+        { n: "SANS DFIR posters & cheat sheets", u: "https://www.sans.org/posters/", d: "free reference material" },
+        { n: "The DFIR Report", u: "https://thedfirreport.com", d: "real intrusions, explained step by step" },
+        { n: "Autopsy, Volatility 3, EZ Tools", u: "https://ericzimmerman.github.io", d: "free professional-grade tooling" }
+      ],
+      ninety: [
+        ["Days 1–30", ["Learn the core Windows artifacts with 13Cubed's investigation videos.", "Set up a lab VM with Autopsy, Volatility 3 and Eric Zimmerman's tools."]],
+        ["Days 31–60", ["Solve 10 CyberDefenders labs covering endpoint, memory and network forensics.", "Read 5 cases from The DFIR Report and map each to ATT&CK."]],
+        ["Days 61–90", ["Write a full mock incident report from a lab case: timeline, scope, root cause and recommendations.", "Target SOC roles at companies with in-house IR, plus junior IR roles at consultancies."]]
+      ],
+      trade: [
+        "On-call duty and long hours during major incidents. Ransomware doesn't wait for Monday.",
+        "Few true entry-level roles. Most hires have SOC experience.",
+        "High stakes: your notes may end up in legal proceedings.",
+        "Very rewarding, with steady demand because breaches keep happening."
+      ],
+      ai: "AI helps parse huge log sets and draft timelines, but clients and courts need a human who can defend every conclusion. Cloud and SaaS investigation is the fastest-growing skill gap."
+    },
+    {
+      id: "grc", short: "GRC", name: "GRC — Governance, Risk & Compliance", mono: "GRC", hue: "#30a46c",
+      tagline: "Turn security into decisions the business can act on.",
+      meters: { entry: 4, coding: 1, pressure: 2, burnout: 2 },
+      day: [
+        "Map controls to frameworks such as NIST CSF 2.0, ISO 27001, SOC 2, PCI DSS 4.0, HIPAA and CMMC.",
+        "Run risk assessments and maintain the risk register.",
+        "Prepare for and support audits, which means chasing evidence from IT teams.",
+        "Write and update security policies and run third-party (vendor) risk reviews.",
+        "Lots of meetings, translating between engineers, legal and leadership."
+      ],
+      skills: [
+        "Frameworks and regulations, and how they overlap",
+        "Risk analysis, qualitative and basic quantitative",
+        "Strong writing, spreadsheet and GRC-tool skills",
+        "Enough technical knowledge to tell when an engineer is hand-waving",
+        "Stakeholder management and persuasion"
+      ],
+      mindset: "Organized, diplomatic and big-picture. Suits people who like structure and influencing others more than hands-on-keyboard work.",
+      firstJob: "GRC Analyst, IT Compliance Analyst, IT Auditor (Big 4 and audit firms) or Third-Party Risk Analyst.",
+      salary: "$60k–$85k",
+      certs: [
+        { n: "ISC2 CC", c: "$", p: "Entry-level ISC2 cert. Training and exam have often been free through ISC2's program, so check current availability." },
+        { n: "Security+", c: "$$", p: "Proves a technical baseline and sets you apart from non-technical GRC applicants." },
+        { n: "ISO 27001 Lead Implementer/Auditor; later CISA, CRISC, CISSP", c: "$$–$$$", p: "ISO certs help right away. CISA, CRISC and CISSP need several years of experience for full certification, though you can pass some exams earlier." }
+      ],
+      res: [
+        { n: "NIST Cybersecurity Framework 2.0", u: "https://www.nist.gov/cyberframework", d: "free, the backbone of US GRC" },
+        { n: "CIS Critical Security Controls", u: "https://www.cisecurity.org/controls", d: "free, practical control set" },
+        { n: "ISC2 Certified in Cybersecurity", u: "https://www.isc2.org/certifications/cc", d: "entry cert, often free training" },
+        { n: "Simply Cyber (YouTube)", u: "https://www.youtube.com/@SimplyCyber", d: "free GRC career content" },
+        { n: "NIST SP 800-53", u: "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final", d: "free control catalog used in government" }
+      ],
+      ninety: [
+        ["Days 1–30", ["Read NIST CSF 2.0 end to end and learn what control, risk and evidence mean in practice.", "Earn ISC2 CC."]],
+        ["Days 31–60", ["Build a portfolio for a fictional company: a risk register plus three policies (access control, incident response, acceptable use).", "Map 20 CIS Controls to NIST CSF and ISO 27001 Annex A in a spreadsheet."]],
+        ["Days 61–90", ["Pass Security+.", "Apply to GRC analyst, IT audit and third-party risk roles. Big 4 graduate programs recruit on fixed calendars, so check their deadlines."]]
+      ],
+      trade: [
+        "One of the more accessible entry points, with steady hours for most of the year and little shift work.",
+        "Audit seasons get intense, with lots of evidence-chasing and documentation.",
+        "Some technical people undervalue GRC. Technical depth is what raises your ceiling and your pay.",
+        "Demand is growing because of AI regulation, SEC cyber disclosure rules and CMMC for defense contractors."
+      ],
+      ai: "AI drafts policies and maps controls quickly, so entry-level work is moving from paperwork to judgment. AI governance (ISO 42001, NIST AI RMF, EU AI Act) is a new niche juniors can claim."
+    },
+    {
+      id: "eng", short: "Security Eng / DevSecOps", name: "Security Engineering / DevSecOps", mono: "SE", hue: "#8e4ec6",
+      tagline: "Build the guardrails so security happens by default.",
+      meters: { entry: 2, coding: 5, pressure: 3, burnout: 3 },
+      day: [
+        "Deploy and maintain security tooling: EDR, SIEM pipelines, identity (SSO and MFA), secrets management.",
+        "Automate: infrastructure as code (Terraform), security scanning in CI/CD, auto-remediation scripts.",
+        "Harden cloud and Kubernetes environments.",
+        "Review designs and help developers fix issues without blocking releases.",
+        "Join on-call rotations for the systems you own."
+      ],
+      skills: [
+        "Solid programming (Python or Go) and Git",
+        "Linux, networking and at least one cloud in depth (AWS, Azure or GCP)",
+        "Infrastructure as code, containers and Kubernetes",
+        "CI/CD pipelines and SAST, SCA and IaC scanners",
+        "Identity and access management"
+      ],
+      mindset: "A builder who would rather automate a fix than file a ticket. Suits people who like software engineering and systems thinking.",
+      firstJob: "Junior Security Engineer, Cloud or DevOps Engineer, Platform Engineer or Systems Administrator. Many arrive from software or DevOps roles.",
+      salary: "$85k–$120k",
+      certs: [
+        { n: "Security+", c: "$$", p: "Baseline, and useful for government-adjacent employers." },
+        { n: "AWS Solutions Architect Associate or AZ-104", c: "$", p: "Here, cloud fundamentals matter more than security buzzwords." },
+        { n: "AWS Security Specialty, CKS or Terraform Associate", c: "$–$$", p: "Pick based on your stack. Your GitHub matters more than any cert." }
+      ],
+      res: [
+        { n: "flAWS.cloud / flAWS2", u: "http://flaws.cloud", d: "free AWS misconfiguration challenges" },
+        { n: "CloudGoat", u: "https://github.com/RhinoSecurityLabs/cloudgoat", d: "free vulnerable-by-design AWS labs" },
+        { n: "Kubernetes Goat", u: "https://madhuakula.com/kubernetes-goat/", d: "free Kubernetes security playground" },
+        { n: "Semgrep, Trivy, Checkov", u: "https://github.com/aquasecurity/trivy", d: "free open-source scanners to build pipelines with" },
+        { n: "AWS / Azure free tiers", u: "https://aws.amazon.com/free/", d: "real cloud practice (set billing alerts first)" }
+      ],
+      ninety: [
+        ["Days 1–30", ["Get comfortable with Python, Git and Linux. Build a small app and put it in a GitHub repo.", "Create an AWS or Azure free-tier account and set billing alerts."]],
+        ["Days 31–60", ["Deploy the app with Terraform and a GitHub Actions pipeline that runs Semgrep, Trivy and Checkov.", "Work through flAWS.cloud and CloudGoat."]],
+        ["Days 61–90", ["Earn a cloud associate cert.", "Write up the pipeline as a case study and apply to junior DevOps, cloud and security engineering roles."]]
+      ],
+      trade: [
+        "Typically the highest pay and long-term ceiling of these paths, but the bar is real engineering skill.",
+        "Few junior titles. Many people get in through software, IT or DevOps first.",
+        "On-call for production systems is common.",
+        "Less crowded with bootcamp applicants, because the coding barrier filters many out."
+      ],
+      ai: "AI coding assistants raise output expectations, and securing AI-generated code and AI agent infrastructure is now part of the job. Engineers who use AI to automate their work have the advantage over those it replaces."
+    },
+    {
+      id: "cti", short: "Threat Intel", name: "Threat Intelligence", mono: "TI", hue: "#12a594",
+      tagline: "Know your adversary before they show up.",
+      meters: { entry: 1, coding: 2, pressure: 2, burnout: 2 },
+      day: [
+        "Track the threat actors, campaigns and vulnerabilities that matter to your organization.",
+        "Turn raw data (reports, malware, dark-web chatter, telemetry) into prioritized intelligence.",
+        "Write briefings for very different audiences: detection engineers, executives and IR teams.",
+        "Map activity to MITRE ATT&CK and feed indicators and TTPs to detection teams.",
+        "Maintain intel platforms (MISP, OpenCTI) and answer the question 'are we affected?'"
+      ],
+      skills: [
+        "Analytic tradecraft: structured analysis, bias awareness, confidence levels",
+        "MITRE ATT&CK, the Diamond Model and the Kill Chain",
+        "OSINT and pivoting on infrastructure (domains, IPs, certificates)",
+        "Concise, precise writing",
+        "Basic scripting to process data"
+      ],
+      mindset: "Research-minded, skeptical and a strong writer. Suits people who love reading, connecting dots and explaining why it matters.",
+      firstJob: "Junior CTI Analyst or Threat Intelligence Analyst, often after SOC experience. Government and defense, security vendors and large enterprises hire most.",
+      salary: "$65k–$90k",
+      certs: [
+        { n: "Security+", c: "$$", p: "Baseline, and needed for many government roles." },
+        { n: "arcX CTI Foundation", c: "free", p: "A free, solid introduction to intelligence tradecraft." },
+        { n: "GCTI or CREST CPTIA", c: "$$–$$$$", p: "Certs matter less here than published writing. A portfolio of analysis beats a cert." }
+      ],
+      res: [
+        { n: "MITRE ATT&CK", u: "https://attack.mitre.org", d: "the shared language of CTI, with free training" },
+        { n: "arcX Foundation course", u: "https://arcx.io", d: "free intro to threat intelligence" },
+        { n: "The DFIR Report", u: "https://thedfirreport.com", d: "practice turning intrusions into intel" },
+        { n: "OpenCTI / MISP", u: "https://www.misp-project.org", d: "free open-source intel platforms" },
+        { n: "Vendor research blogs", u: "https://unit42.paloaltonetworks.com", d: "Unit 42, Talos, Microsoft, Mandiant…" }
+      ],
+      ninety: [
+        ["Days 1–30", ["Complete the arcX Foundation and MITRE's ATT&CK fundamentals training.", "Pick 5 vendor research blogs to read every week."]],
+        ["Days 31–60", ["Write 3 one-page intel briefs on real campaigns: what happened, who did it, why it matters and what to do.", "Run OpenCTI or MISP in a lab and ingest public feeds."]],
+        ["Days 61–90", ["Publish your briefs and map them to ATT&CK Navigator layers.", "Apply to SOC roles with a stated CTI goal, plus junior CTI roles at vendors, MSSPs and government."]]
+      ],
+      trade: [
+        "A small field. Dedicated roles are concentrated in large organizations, vendors and government, which makes it very hard to enter straight from college.",
+        "Low on-call and a steady pace in most roles.",
+        "In the US, a security clearance opens many CTI jobs, and getting one can take months.",
+        "Writing-heavy. If you dislike writing, this is the wrong path."
+      ],
+      ai: "AI is very good at summarizing reports, so the value is moving to judgment: is this reliable, does it apply to us and what should we do? Tracking AI-enabled threats (deepfake fraud, AI-assisted phishing) is a growth area."
+    },
+    {
+      id: "appsec", short: "AppSec / Cloud Sec", name: "Application / Cloud Security", mono: "AS", hue: "#d6409f",
+      tagline: "Find the flaws in software and cloud before attackers do.",
+      meters: { entry: 2, coding: 4, pressure: 2, burnout: 2 },
+      day: [
+        "Review code and architecture designs for security flaws (threat modeling).",
+        "Test web apps and APIs, and triage findings from scanners and bug bounty reports.",
+        "Help developers fix vulnerabilities and teach them how to avoid reintroducing them.",
+        "Review cloud configurations, IAM policies and posture-management alerts.",
+        "Increasingly, assess AI and LLM features for prompt injection and data leakage."
+      ],
+      skills: [
+        "Reading code in at least one language (JS/TS, Python, Java or Go)",
+        "OWASP Top 10, API Top 10 and Top 10 for LLM Applications",
+        "Burp Suite and web and API testing",
+        "Cloud IAM and common misconfigurations",
+        "Threat modeling (STRIDE) and empathy for developers"
+      ],
+      mindset: "Part attacker, part teacher. Suits people who like code and can influence developers without becoming the department of 'no'.",
+      firstJob: "Associate AppSec Engineer, Application Security Analyst, Cloud Security Analyst or Product Security Engineer, often after development or pentesting experience.",
+      salary: "$80k–$115k",
+      certs: [
+        { n: "Security+", c: "$$", p: "Baseline." },
+        { n: "Burp Suite Certified Practitioner (BSCP)", c: "$", p: "Cheap but genuinely hard, and well respected for web skills." },
+        { n: "AZ-500, AWS Security Specialty or CCSK; OSWE later", c: "$–$$$", p: "Cloud certs cover the cloud side. OSWE is a later, advanced white-box web cert." }
+      ],
+      res: [
+        { n: "PortSwigger Web Security Academy", u: "https://portswigger.net/web-security", d: "free, and leads into BSCP" },
+        { n: "OWASP Juice Shop", u: "https://owasp.org/www-project-juice-shop/", d: "free modern vulnerable web app" },
+        { n: "OWASP crAPI", u: "https://owasp.org/www-project-crapi/", d: "free vulnerable API lab" },
+        { n: "flAWS.cloud / flAWS2", u: "http://flaws.cloud", d: "free cloud security challenges" },
+        { n: "OWASP Top 10 for LLM Applications", u: "https://genai.owasp.org", d: "free guide to AI app risks" }
+      ],
+      ninety: [
+        ["Days 1–30", ["Work through PortSwigger's apprentice and practitioner labs for SQLi, XSS, access control and authentication.", "Learn to read one web framework, such as Express or Django."]],
+        ["Days 31–60", ["Hack OWASP Juice Shop and crAPI end to end and document the findings like a real report.", "Complete flAWS and flAWS2 for cloud basics."]],
+        ["Days 61–90", ["Threat-model and secure-code-review an open-source app, then publish the writeup.", "Attempt BSCP and apply to AppSec, cloud security and pentest roles."]]
+      ],
+      trade: [
+        "Strong pay and growing demand, especially with AI features shipping everywhere.",
+        "Few pure entry-level roles. A development or pentest background is the common route in.",
+        "Less on-call than SOC or IR. The pressure comes from release deadlines.",
+        "You need credibility with developers, which means real coding ability."
+      ],
+      ai: "AI-generated code means more code to secure, and LLM and agent apps add new classes of bugs. On this path, AI is creating work rather than removing it."
+    },
+    {
+      id: "malware", short: "Malware / RE", name: "Malware Analysis / Reverse Engineering", mono: "RE", hue: "#a18072",
+      tagline: "Take hostile code apart to see exactly what it does.",
+      meters: { entry: 1, coding: 5, pressure: 2, burnout: 2 },
+      day: [
+        "Triage samples with static analysis and sandbox runs, and extract indicators.",
+        "Reverse engineer in depth with Ghidra, IDA or x64dbg to understand capabilities and unpack obfuscation.",
+        "Write YARA rules and detection signatures.",
+        "Produce technical reports for IR, CTI and detection teams.",
+        "At vendors, track malware families over time and build tooling to automate analysis."
+      ],
+      skills: [
+        "C and x86/x64 assembly",
+        "Windows internals and APIs",
+        "Disassemblers and debuggers: Ghidra, IDA, x64dbg",
+        "Python for automation and config extraction",
+        "YARA, sandboxing and safe lab handling"
+      ],
+      mindset: "Patient, deeply focused and tolerant of slow progress. Suits people who can spend days on one hard puzzle and enjoy low-level computing.",
+      firstJob: "Junior Malware Analyst, Reverse Engineer or Detection Engineer at a security vendor. Many come through SOC or IR roles or a CS degree. Government and defense hire a lot, often requiring a clearance.",
+      salary: "$75k–$110k",
+      certs: [
+        { n: "Security+", c: "$$", p: "Baseline. Optional for vendor roles." },
+        { n: "TCM PMAT or Zero2Automated", c: "$", p: "Affordable, practical courses that come with certificates." },
+        { n: "GREM", c: "$$$$", p: "The best-known RE cert, and expensive, so ideally employer-funded. Demonstrated skill matters far more than certs here." }
+      ],
+      res: [
+        { n: "Ghidra", u: "https://ghidra-sre.org", d: "free NSA-built disassembler/decompiler" },
+        { n: "FLARE-VM & REMnux", u: "https://remnux.org", d: "free analysis lab distributions" },
+        { n: "pwn.college", u: "https://pwn.college", d: "free assembly and low-level courses (ASU)" },
+        { n: "crackmes.one", u: "https://crackmes.one", d: "free reversing practice" },
+        { n: "Flare-On challenge", u: "https://flare-on.com", d: "free annual RE competition by Google/Mandiant" }
+      ],
+      ninety: [
+        ["Days 1–30", ["Brush up on C and learn x86-64 assembly basics (pwn.college).", "Build an isolated lab with FLARE-VM, REMnux, host-only networking and snapshots."]],
+        ["Days 31–60", ["Work through the first half of the Practical Malware Analysis labs.", "Solve 15 beginner crackmes in Ghidra."]],
+        ["Days 61–90", ["Analyze 3 real samples from MalwareBazaar and write reports with IOCs and YARA rules.", "Publish the analyses. Apply to SOC and IR roles at vendors as a stepping stone, and to any junior RE openings."]]
+      ],
+      trade: [
+        "Very few entry-level roles, so plan a stepping-stone job.",
+        "A steep, slow learning curve. Expect months before you feel productive.",
+        "Little on-call and lots of deep-focus work, which is great if that suits you.",
+        "Handling live malware requires strict lab discipline."
+      ],
+      ai: "AI assistants in Ghidra and IDA speed up function naming and triage, but complex obfuscation and new malware families still need human expertise. The niche stays small and valued."
+    },
+    {
+      id: "hunt", short: "Threat Hunting / Detection", name: "Threat Hunting & Detection Engineering", mono: "DE", hue: "#c27c0e",
+      tagline: "Assume they're already inside, then go find them.",
+      meters: { entry: 2, coding: 3, pressure: 3, burnout: 3 },
+      day: [
+        "Form hypotheses from threat intel ('would we even see Kerberoasting?') and hunt through EDR and SIEM data to confirm or rule them out.",
+        "Write and test detection rules (Sigma, KQL, SPL, YARA) and measure their false-positive rates.",
+        "Treat detections as code: version control, peer review and automated tests.",
+        "Run or replay attack simulations (Atomic Red Team) to check that detections actually fire.",
+        "Map coverage against MITRE ATT&CK and close the gaps."
+      ],
+      skills: [
+        "Deep knowledge of logs and telemetry (Windows, Sysmon, EDR, cloud)",
+        "Query languages (KQL, SPL) and Sigma",
+        "Attacker techniques: knowing how an attack works tells you what traces it leaves",
+        "Python and Git for detection-as-code",
+        "Basic statistics for spotting outliers"
+      ],
+      mindset: "Proactive and curious, and assumes the defenses have missed something. Suits SOC analysts who are tired of waiting for alerts.",
+      firstJob: "Usually not a first job: most people move up from SOC Analyst after 1–3 years. Some larger SOCs hire Junior Detection Engineers directly.",
+      salary: "$80k–$110k",
+      certs: [
+        { n: "Security+ or CySA+", c: "$$", p: "Baseline for defensive roles." },
+        { n: "BTL1 or CCD, plus SC-200 or a Splunk cert", c: "$–$$", p: "Shows you can investigate and query in a real SIEM." },
+        { n: "OffSec OSTH or GCFA", c: "$$$–$$$$", p: "Dedicated threat-hunting certs. A public repo of detection rules counts for as much." }
+      ],
+      res: [
+        { n: "SigmaHQ rules", u: "https://github.com/SigmaHQ/sigma", d: "thousands of free, real detection rules to learn from" },
+        { n: "Atomic Red Team", u: "https://github.com/redcanaryco/atomic-red-team", d: "free attack simulations mapped to ATT&CK" },
+        { n: "Elastic detection rules", u: "https://github.com/elastic/detection-rules", d: "free production rules with tests" },
+        { n: "Splunk BOTS datasets", u: "https://github.com/splunk/botsv3", d: "free realistic hunting data" },
+        { n: "MITRE ATT&CK", u: "https://attack.mitre.org", d: "the coverage map every detection team uses" }
+      ],
+      ninety: [
+        ["Days 1–30", ["Get the SOC fundamentals down (see the SOC card): Windows logging, Sysmon and a SIEM at home.", "Read 20 Sigma rules from SigmaHQ and explain what each one catches."]],
+        ["Days 31–60", ["Install Atomic Red Team in a lab, run 10 techniques and check what your logs show.", "Write a Sigma rule for each technique you could see."]],
+        ["Days 61–90", ["Publish a detection repo with rules, tests and an ATT&CK coverage map.", "Apply to SOC roles at companies with a detection team, and say in interviews that's where you're headed."]]
+      ],
+      trade: [
+        "Rarely an entry-level title, so expect to start in a SOC.",
+        "Satisfying, proactive work, and a common way out of SOC alert fatigue.",
+        "On-call varies. Detection teams usually get paged less than SOC or IR teams.",
+        "Many hunts find nothing, and you have to accept that 'nothing found' is a valid result."
+      ],
+      ai: "AI helps write and translate queries, but someone still has to understand the attack, test the rule and own the false positives. Detection-as-code is one of the fastest-growing defensive specialties."
+    },
+    {
+      id: "iam", short: "IAM", name: "Identity & Access Management (IAM)", mono: "ID", hue: "#0b8bb8",
+      tagline: "Control who can get into what. Most breaches start with identity.",
+      meters: { entry: 4, coding: 2, pressure: 2, burnout: 2 },
+      day: [
+        "Grant, change and remove access as people join, move and leave (joiner-mover-leaver).",
+        "Run access reviews where managers confirm who still needs what.",
+        "Configure SSO, MFA and conditional access in tools like Microsoft Entra ID, Okta or Ping.",
+        "Investigate risky sign-ins and over-privileged accounts with the security team.",
+        "Support privileged access management (e.g. CyberArk) and gather evidence for audits."
+      ],
+      skills: [
+        "Active Directory and Microsoft Entra ID",
+        "Authentication protocols: SAML, OAuth 2.0, OIDC, Kerberos",
+        "Role-based access control and least privilege",
+        "At least one identity platform (Okta, Entra, SailPoint, CyberArk)",
+        "PowerShell or Python to automate account tasks"
+      ],
+      mindset: "Methodical, detail-oriented and patient with process. Suits people who like systems and helping others.",
+      firstJob: "IAM Analyst, Identity Analyst or Access Management Analyst. Helpdesk and sysadmin experience carries over directly.",
+      salary: "$60k–$85k",
+      certs: [
+        { n: "Security+", c: "$$", p: "Baseline." },
+        { n: "SC-300 (Microsoft Identity and Access Administrator)", c: "$", p: "The most useful identity cert if your target employers run Microsoft." },
+        { n: "Okta, SailPoint or CyberArk vendor certs", c: "$–$$", p: "Vendor certs carry real weight here. Pick the platform that shows up most in job posts." }
+      ],
+      res: [
+        { n: "Microsoft Learn: SC-300 path", u: "https://learn.microsoft.com/en-us/credentials/certifications/identity-and-access-administrator/", d: "free official training" },
+        { n: "Okta Developer account", u: "https://developer.okta.com", d: "free tenant to practice SSO, SAML and OIDC" },
+        { n: "OAuth 2.0 guides", u: "https://oauth.net/2/", d: "free, clear protocol explanations" },
+        { n: "Home Active Directory lab", d: "the same lab pentesters build (1 DC, 2 clients) works here too" }
+      ],
+      ninety: [
+        ["Days 1–30", ["Build a home AD lab (1 DC, 2 clients) and practice managing users, groups and Group Policy.", "Start the free Microsoft Learn SC-300 path."]],
+        ["Days 31–60", ["Set up a free Okta developer account and connect SSO to a test app using SAML and OIDC.", "Learn authentication vs. authorization well enough to explain it simply."]],
+        ["Days 61–90", ["Pass SC-300 or Security+.", "Apply to IAM analyst roles, helpdesk roles with identity duties and junior sysadmin roles."]]
+      ],
+      trade: [
+        "One of the more accessible paths, and less crowded than SOC or pentest.",
+        "Less glamorous than offense, and some of the work is repetitive tickets.",
+        "Steady hours and rarely on-call, but an outage that locks everyone out is urgent.",
+        "Identity is now the main way attackers get in, so demand and senior options (IAM engineer, identity architect) are strong."
+      ],
+      ai: "AI agents need identities and permissions too, so managing non-human identities is a new and growing part of IAM. Routine provisioning is being automated, which pushes juniors toward engineering and investigation work."
+    },
+    {
+      id: "exploit", short: "Exploit Dev / Vuln Research", name: "Exploit Development & Vulnerability Research", mono: "XD", hue: "#5b5bd6",
+      tagline: "Find bugs nobody knows about and prove they're exploitable.",
+      meters: { entry: 1, coding: 5, pressure: 2, burnout: 3 },
+      day: [
+        "Audit code or binaries for new vulnerabilities through fuzzing, code review and patch diffing.",
+        "Turn crashes into working proofs of concept that get past modern mitigations (DEP, ASLR, CFG, sandboxes).",
+        "Assess impact, write advisories and coordinate disclosure with vendors.",
+        "At offensive firms or in government, build reliable exploits for authorized operations.",
+        "Keep up with new mitigation research and exploitation techniques."
+      ],
+      skills: [
+        "C/C++ and assembly (x86-64, often ARM)",
+        "Debuggers and disassemblers (WinDbg, GDB, Ghidra, IDA)",
+        "Memory corruption bug classes: overflows, use-after-free, type confusion",
+        "Fuzzing (AFL++, libFuzzer)",
+        "OS internals (Windows, Linux, macOS)"
+      ],
+      mindset: "Obsessive, extremely patient and happy working alone on one problem for weeks. Suits people who love how computers really work underneath.",
+      firstJob: "Rare as a first job. People usually come from pentesting, malware analysis or software engineering, or get hired on a strong CTF or bug-bounty record. Employers include security vendors, research labs, defense contractors and big-tech product security teams.",
+      salary: "$90k–$130k",
+      certs: [
+        { n: "OSCP", c: "$$$", p: "Builds the offensive foundation. Many exploit developers start in pentesting." },
+        { n: "OSED (EXP-301)", c: "$$$", p: "OffSec's Windows user-mode exploit development cert." },
+        { n: "OSEE (EXP-401)", c: "$$$$", p: "Advanced Windows exploitation, usually years later. CVEs and published research count for more than any cert." }
+      ],
+      res: [
+        { n: "pwn.college", u: "https://pwn.college", d: "free binary exploitation curriculum (ASU)" },
+        { n: "Exploit Education", u: "https://exploit.education", d: "free practice VMs (Phoenix and others)" },
+        { n: "ROP Emporium", u: "https://ropemporium.com", d: "free return-oriented programming challenges" },
+        { n: "Nightmare", u: "https://guyinatuxedo.github.io", d: "free course built from CTF binary challenges" },
+        { n: "Google Project Zero blog", u: "https://googleprojectzero.blogspot.com", d: "detailed real-world root-cause analyses" }
+      ],
+      ninety: [
+        ["Days 1–30", ["Learn C, x86-64 assembly and GDB through pwn.college.", "Work through Exploit Education's Phoenix levels."]],
+        ["Days 31–60", ["Complete ROP Emporium and Nightmare's stack overflow sections.", "Read 5 Project Zero root-cause analyses and summarize each in your own words."]],
+        ["Days 61–90", ["Fuzz an open-source library with AFL++ and triage any crashes.", "Play CTF pwn challenges weekly, publish writeups and look for a stepping-stone job in pentesting or AppSec."]]
+      ],
+      trade: [
+        "The fewest openings of any path here, and almost none for new grads.",
+        "A very long learning curve, often years before you're productive.",
+        "High pay and prestige once you're established.",
+        "Little on-call, but long stretches without results can be demoralizing."
+      ],
+      ai: "AI-assisted fuzzing and code review are finding more bugs faster (e.g. Google's Big Sleep and DARPA's AI Cyber Challenge). People who can judge exploitability and chain bugs past modern mitigations stay valuable."
+    }
+  ];
+
+  var CATS = { attack: "Attack", defend: "Defend", build: "Build", govern: "Govern & assure" };
+  var EXTRA = {
+    pentest: { cat: "attack", titles: ["Network Penetration Tester", "Web Application Tester", "Cloud Penetration Tester", "Red Team Operator"] },
+    exploit: { cat: "attack", titles: ["Exploit Developer", "Vulnerability Researcher", "Security Researcher"] },
+    soc:     { cat: "defend", titles: ["Cyber Defense Analyst", "SOC Analyst", "Security Operations Analyst"] },
+    dfir:    { cat: "defend", titles: ["Digital Forensics Analyst", "Cyber Defense Incident Responder", "Forensic Examiner"] },
+    hunt:    { cat: "defend", titles: ["Threat Hunter", "Detection Engineer", "SOC Analyst Tier 2/3"] },
+    cti:     { cat: "defend", titles: ["CTI Analyst", "Intelligence Analyst"] },
+    malware: { cat: "defend", titles: ["Malware Analyst", "Reverse Engineer"] },
+    eng:     { cat: "build",  titles: ["Security Engineer", "DevSecOps Engineer", "Security Designer", "System Hardener / Security Administrator", "Cloud Engineer", "Site Reliability Engineer"] },
+    appsec:  { cat: "build",  titles: ["Application Security Engineer", "Web Application Tester", "Security Tester", "Product Security Engineer", "Cloud Security Engineer"] },
+    grc:     { cat: "govern", titles: ["Security Risk Analyst", "Security Controls Assessor", "Security Assurance / Compliance Officer", "Cyber Security Auditor"] },
+    iam:     { cat: "govern", titles: ["Identity Analyst", "IAM Security Analyst", "Access Management Analyst"] }
+  };
+  PATHS.forEach(function (p) { p.cat = EXTRA[p.id].cat; p.titles = EXTRA[p.id].titles; });
+
+  // One small step this week, how people get in when entry is hard, and likely interview questions.
+  var ADD = {
+    pentest: {
+      one: { t: "Play OverTheWire Bandit levels 0–5. It's free, runs in your terminal and quickly shows whether you enjoy this kind of puzzle.", u: "https://overthewire.org/wargames/bandit/" },
+      getIn: "Most testers start in SOC, IT or AppSec, then move over with a portfolio of writeups and a cert like PNPT or OSCP.",
+      iv: [
+        ["Walk me through how you'd test a network you've never seen.", "A methodical process (scope, enumerate, prioritize, exploit, document), not a list of tools."],
+        ["What is Kerberoasting, and why does it work?", "That you understand why the attack works, not just the command."],
+        ["Tell me about a machine you got stuck on. How did you get unstuck?", "Persistence and a method for dead ends. 'I moved on and came back with fresh eyes' is a good answer."],
+        ["How would you explain a SQL injection finding to a non-technical manager?", "Plain language: the risk, the business impact and the fix."]
+      ]
+    },
+    soc: {
+      one: { t: "Do one free alert investigation on LetsDefend or Blue Team Labs Online, and write three sentences about what you found.", u: "https://letsdefend.io" },
+      iv: [
+        ["You see 50 failed logins and then one success on the same account. What do you do?", "A calm triage process: check the source, the user and what happened after the login, then decide whether to escalate."],
+        ["What's the difference between EDR and antivirus? Between an IDS and a firewall?", "Clear fundamentals, said simply."],
+        ["How would you analyze a reported phishing email?", "Checking headers, sender, links and attachments safely, plus whether anyone else received it."],
+        ["What would you do if you weren't sure an alert was real?", "Honesty and good escalation judgment. 'I'd escalate with my notes' beats guessing."]
+      ]
+    },
+    dfir: {
+      one: { t: "Watch one 13Cubed Windows forensics video, then try one free CyberDefenders lab.", u: "https://www.youtube.com/@13Cubed" },
+      getIn: "Most responders spend 1–2 years in a SOC first. A mock incident report written from a CyberDefenders lab shows you already think like one.",
+      iv: [
+        ["A user's machine has been hit by ransomware. What are your first steps?", "Containment first, then preserving evidence and communicating. Not 'reimage it immediately'."],
+        ["Which Windows artifacts show that a program ran?", "Concrete knowledge (Prefetch, Amcache, event logs) and knowing each artifact's limits."],
+        ["How do you make sure evidence holds up later?", "Chain of custody, hashing and careful documentation."],
+        ["How would you explain what happened to an executive in two minutes?", "Composure and summarizing: what happened, when, the impact and what's next."]
+      ]
+    },
+    grc: {
+      one: { t: "Read the overview of NIST CSF 2.0's six functions and write a few lines on how each would apply to your college or a part-time job.", u: "https://www.nist.gov/cyberframework" },
+      iv: [
+        ["What's the difference between a risk, a threat and a vulnerability?", "Crisp definitions and a simple example."],
+        ["A team says it can't meet a security control. What do you do?", "Collaboration: understand why, look for compensating controls and document an exception rather than just saying no."],
+        ["Which frameworks do you know, and how do they differ?", "Not memorization, but why an organization might choose NIST CSF, ISO 27001 or SOC 2."],
+        ["Tell me about a time you had to persuade someone.", "People skills, because GRC runs on influence."]
+      ]
+    },
+    eng: {
+      one: { t: "Try level 1 of flAWS.cloud. It's free, needs no account and shows how a small cloud misconfiguration turns into a breach.", u: "http://flaws.cloud" },
+      getIn: "Most get in through software development, DevOps or sysadmin roles first. A public project that deploys infrastructure with security checks built in is your best calling card.",
+      iv: [
+        ["How would you store secrets for an app running in the cloud?", "Using a secrets manager instead of hard-coding them, and thinking about rotation and who has access."],
+        ["Walk me through a CI/CD pipeline you've built.", "Hands-on experience, which is why a portfolio project matters so much."],
+        ["A developer says your security scanner is blocking their release. What do you do?", "Pragmatism: triage the real risk, cut false positives and don't block by default."],
+        ["Explain least privilege using a cloud IAM example.", "Practical understanding, not a textbook definition."]
+      ]
+    },
+    cti: {
+      one: { t: "Read one case from The DFIR Report and write a five-sentence summary for a non-technical manager.", u: "https://thedfirreport.com" },
+      getIn: "People usually come from SOC work, government, journalism or political science. Published intel briefs are the strongest proof you can do the job.",
+      iv: [
+        ["What's the difference between information and intelligence?", "That intelligence is analyzed, relevant and actionable for a specific audience."],
+        ["How do you judge whether a source is reliable?", "Analytic rigor: corroboration, confidence levels and awareness of bias."],
+        ["Walk me through a threat group you've followed.", "Genuine curiosity and familiarity with MITRE ATT&CK."],
+        ["Brief me in 60 seconds on a recent major attack.", "Concise, structured communication."]
+      ]
+    },
+    appsec: {
+      one: { t: "Do the first free SQL injection lab on PortSwigger's Web Security Academy.", u: "https://portswigger.net/web-security" },
+      getIn: "The common routes are software development or pentesting first. Secure code review writeups of open-source apps show you can already do the work.",
+      iv: [
+        ["How would you prevent SQL injection in an app?", "Parameterized queries as the real fix, not input filtering alone."],
+        ["Explain XSS, and the difference between stored and reflected XSS.", "Clear fundamentals and an example."],
+        ["How would you threat model a login page?", "A structured approach (such as STRIDE) and thinking like an attacker."],
+        ["A developer disagrees that your finding matters. What do you do?", "Empathy plus evidence, such as a working proof of concept."]
+      ]
+    },
+    malware: {
+      one: { t: "Install Ghidra and open one beginner challenge from crackmes.one, just to see what reverse engineering feels like.", u: "https://crackmes.one" },
+      getIn: "Many start in SOC or IR and take on malware triage there. Published analyses with YARA rules are the strongest proof of skill.",
+      iv: [
+        ["What's the difference between static and dynamic analysis?", "The fundamentals, and when you'd use each."],
+        ["How do you set up a safe analysis lab?", "Isolation, snapshots and disciplined handling."],
+        ["Walk me through a sample you've analyzed.", "A real portfolio piece, explained clearly."],
+        ["How can you tell a sample is packed?", "Practical signs like high entropy, few imports and odd section names."]
+      ]
+    },
+    hunt: {
+      one: { t: "Read five rules on SigmaHQ and write in plain English what each one catches.", u: "https://github.com/SigmaHQ/sigma" },
+      getIn: "Start in a SOC and volunteer for detection tuning. A public repo of tested detection rules makes the move much easier.",
+      iv: [
+        ["Give me a hunting hypothesis and explain how you'd test it.", "Structured thinking: the hypothesis, the data source, the query and what a hit would look like."],
+        ["How do you reduce false positives without missing real attacks?", "Balancing precision with coverage, and testing your rules."],
+        ["How would you detect Kerberoasting?", "Knowing the attack and the telemetry it leaves, e.g. Event ID 4769 with weak (RC4) encryption."],
+        ["How do you know your detections actually work?", "Testing them with simulations like Atomic Red Team."]
+      ]
+    },
+    iam: {
+      one: { t: "Create a free Okta developer account and turn on MFA for a test user.", u: "https://developer.okta.com" },
+      iv: [
+        ["What's the difference between authentication and authorization?", "A clear, simple explanation with an example."],
+        ["What should happen to someone's access when they leave the company?", "Understanding the joiner-mover-leaver process and why prompt removal matters."],
+        ["Explain how SSO works at a high level.", "A basic understanding of SAML or OIDC flows."],
+        ["What is least privilege, and why is it hard in practice?", "Realism about access creep, urgent requests and balancing security with productivity."]
+      ]
+    },
+    exploit: {
+      one: { t: "Try the first few levels of pwn.college's free introductory modules.", u: "https://pwn.college" },
+      getIn: "People usually come from pentesting, malware analysis or software engineering, or through a strong CTF and bug bounty record. Publishing writeups is how you get noticed.",
+      iv: [
+        ["Explain a stack buffer overflow and how modern mitigations stop it.", "Deep fundamentals: the stack, return addresses, DEP, ASLR and stack canaries."],
+        ["Walk me through a bug you found or a CTF pwn challenge you solved.", "A real example, explained clearly."],
+        ["How would you start fuzzing a new target?", "A practical method: harness, corpus, coverage and triage."],
+        ["How do you decide whether a crash is exploitable?", "Judgment about the type of memory corruption and how much control you get."]
+      ]
+    }
+  };
+  PATHS.forEach(function (p) { var a = ADD[p.id]; p.oneThing = a.one; p.getIn = a.getIn || ""; p.interview = a.iv; });
+
+  // Common moves between paths. [from label, [path ids], extra note]
+  var MOVES = [
+    ["IT helpdesk or sysadmin", ["soc", "iam", "eng"], ""],
+    ["SOC Analyst", ["dfir", "hunt", "cti", "eng"], ""],
+    ["Penetration Tester", ["appsec", "exploit"], "or Red Team later"],
+    ["Incident Response / DFIR", ["malware", "cti", "hunt"], ""],
+    ["GRC", ["iam"], "or security architecture and management later"],
+    ["Software developer", ["appsec", "eng", "exploit"], ""],
+    ["IAM", ["eng", "appsec", "grc"], ""],
+    ["Malware Analysis", ["exploit", "cti", "hunt"], ""]
+  ];
+
+  // Plain-language glossary: [regex pattern, definition]
+  var GLOSS = [
+    ["SOC(?![- ]?2)", "Security Operations Center: the team that watches alerts and responds to threats, often around the clock."],
+    ["SIEM", "Security Information and Event Management: a tool that collects logs from everywhere and raises alerts. Examples: Splunk, Microsoft Sentinel."],
+    ["EDR", "Endpoint Detection and Response: security software on laptops and servers that records activity and stops threats."],
+    ["IAM", "Identity and Access Management: controlling who can log in and what they can access."],
+    ["MFA", "Multi-factor authentication: a second login step, like a phone prompt or a code."],
+    ["SSO", "Single sign-on: one login that gets you into many apps."],
+    ["DFIR", "Digital Forensics and Incident Response: investigating breaches and cleaning them up."],
+    ["CTI", "Cyber Threat Intelligence: research on attackers that helps defenders prioritize."],
+    ["GRC", "Governance, Risk and Compliance: the policy, risk and audit side of security."],
+    ["MSSPs?", "Managed Security Service Provider: a company that runs security monitoring for many client companies. A common first employer."],
+    ["OSINT", "Open-source intelligence: information gathered from public sources."],
+    ["IOCs?", "Indicators of compromise: clues like IP addresses, domains or file hashes that point to an attack."],
+    ["TTPs", "Tactics, techniques and procedures: how an attacker behaves, which is harder for them to change than an IP address."],
+    ["(?:MITRE )?ATT&CK", "A free public catalog of attacker techniques. The whole industry uses it as a shared language."],
+    ["Active Directory", "Microsoft's system for managing users and computers on a company network. Most companies use it, and attackers target it heavily."],
+    ["[Aa]ssumed[- ]breach", "A test that starts as if the attacker already has an ordinary user's login, to see how far they can get."],
+    ["Kerberoasting", "An Active Directory attack that requests service tickets and cracks them offline to recover service account passwords."],
+    ["CI/CD", "Continuous integration and delivery: automated pipelines that test and ship code."],
+    ["[Ii]nfrastructure as code", "Defining servers and cloud resources in code files instead of clicking through a console."],
+    ["SAST", "Static application security testing: tools that scan source code for vulnerabilities."],
+    ["Sigma", "A shared, vendor-neutral format for writing detection rules."],
+    ["KQL", "Kusto Query Language: used to search logs in Microsoft security tools."],
+    ["SPL", "Search Processing Language: used to search logs in Splunk."],
+    ["YARA", "A rule format for identifying malware by patterns in files."],
+    ["PAM", "Privileged access management: extra controls around admin accounts."],
+    ["SAML", "A standard that lets one login (SSO) work across many apps."],
+    ["OIDC", "OpenID Connect: a modern login standard built on OAuth 2.0."],
+    ["OAuth 2\\.0", "A standard that lets apps access things on your behalf without sharing your password."],
+    ["CVEs?", "Common Vulnerabilities and Exposures: public IDs for known security bugs."],
+    ["[Pp]roofs? of concept", "A working demo showing that a vulnerability is real and exploitable."],
+    ["[Ff]uzzing", "Throwing huge amounts of random or malformed input at software to make it crash and reveal bugs."],
+    ["[Tt]hreat model(?:ing)?", "Thinking through, before building, how a system could be attacked and what to do about it."],
+    ["[Ff]alse[- ]positives?", "An alert that looks bad but turns out to be harmless."],
+    ["[Tt]riage", "Quickly sorting alerts to decide what's real and what's urgent."],
+    ["Tier 1", "The entry level in a SOC: the first to look at alerts and escalate the serious ones."],
+    ["OWASP Top 10", "A free, widely used list of the most critical web application security risks."],
+    ["[Rr]ed [Tt]eam", "A team that plays the role of real attackers over a long campaign to test an organization's defenses."],
+    ["DoD 8140", "The US Department of Defense rule that lists which certs are required for security jobs on defense work."],
+    ["[Cc]learances?", "A US government background check that allows access to classified information. Employers usually sponsor it."],
+    ["Ligolo-ng", "A tunneling tool that lets you reach internal networks through a machine you've already compromised."],
+    ["[Oo]n-call", "Being reachable outside normal hours to respond to urgent problems."],
+    ["BloodHound", "A tool that maps Active Directory relationships to find attack paths."],
+    ["Burp Suite", "The standard tool for intercepting and testing web traffic."]
+  ];
+  var GLOSS_RE = new RegExp("(?<![A-Za-z0-9-])(?:" + GLOSS.map(function (g) { return g[0]; }).join("|") + ")(?![A-Za-z0-9])", "g");
+  var GLOSS_EXACT = GLOSS.map(function (g) { return new RegExp("^(?:" + g[0] + ")$"); });
+  var GLOSS_SKIP = "a,abbr,button,select,option,summary,label,h1,h2,h3,h4,h5,.monogram,.eyebrow,.verify,.cost,script,style";
+
+  // Progress on the 90-day plans, saved in this browser only.
+  var PROG = {};
+  try { PROG = JSON.parse(localStorage.getItem("cpf-progress") || "{}") || {}; } catch (e) { PROG = {}; }
+  function progTotal(p) { return p.ninety.reduce(function (n, ph) { return n + ph[1].length; }, 0); }
+  function isDone(id, k) { return (PROG[id] || []).indexOf(k) > -1; }
+  function progText(p) { var d = (PROG[p.id] || []).length; return d ? d + " of " + progTotal(p) + " done" : ""; }
+
+  var BY_ID = {};
+  PATHS.forEach(function (p) { BY_ID[p.id] = p; });
+
+  var QUIZ = [
+    {
+      q: "What pulls you in most?",
+      opts: [
+        { t: "Breaking things to find weaknesses", s: "Hacking, finding the hole nobody noticed", why: "you like finding weaknesses", w: { pentest: 3, appsec: 2, malware: 1 } },
+        { t: "Catching and stopping attackers", s: "Defense, detection, responding to threats", why: "you want to catch attackers", w: { soc: 3, dfir: 3, cti: 1 } },
+        { t: "Building systems that are secure by design", s: "Engineering, automation, infrastructure", why: "you want to build secure systems", w: { eng: 3, appsec: 2 } },
+        { t: "Understanding adversaries and how attacks work", s: "Research, analysis, the bigger picture", why: "you want to understand adversaries", w: { cti: 3, malware: 2, dfir: 1 } },
+        { t: "Managing risk, policy and people", s: "Helping organizations make good security decisions", why: "you're drawn to risk and policy", w: { grc: 3 } }
+      ]
+    },
+    {
+      q: "How do you feel about writing code?",
+      opts: [
+        { t: "I enjoy it and want to code most days", s: "Software, automation, low-level work", why: "you enjoy coding", w: { eng: 3, malware: 3, appsec: 2 } },
+        { t: "Scripting is fine", s: "Python, Bash or PowerShell to get a job done", why: "you're comfortable scripting", w: { pentest: 2, dfir: 2, soc: 1, cti: 1, appsec: 1 } },
+        { t: "I'd rather keep it minimal", s: "I want tech skills, not a dev job", why: "you prefer minimal coding", w: { grc: 3, soc: 1, cti: 1 } }
+      ]
+    },
+    {
+      q: "What pace of work suits you?",
+      opts: [
+        { t: "High pressure, live action", s: "Incidents, urgency, adrenaline", why: "you like high-pressure work", w: { dfir: 3, soc: 2, pentest: 1 } },
+        { t: "Steady, methodical analysis", s: "Time to dig in and get it right", why: "you prefer steady analysis", w: { cti: 2, grc: 2, malware: 2, soc: 1 } },
+        { t: "Projects with deadlines", s: "Defined scope, then delivery", why: "you like project-based work", w: { pentest: 2, eng: 2, appsec: 2, grc: 1 } }
+      ]
+    },
+    {
+      q: "How hands-on do you want to be?",
+      opts: [
+        { t: "Deep technical, heads-down", s: "Give me a hard problem and some quiet", why: "you want deep technical work", w: { malware: 3, pentest: 2, eng: 2, dfir: 1 } },
+        { t: "Technical, but explaining it matters too", s: "Do the work, then make others understand it", why: "you want to mix technical work and communication", w: { appsec: 2, dfir: 2, cti: 2, soc: 1, pentest: 1 } },
+        { t: "Mostly people and writing", s: "Meetings, documents, influencing decisions", why: "you enjoy people-facing work", w: { grc: 3, cti: 2 } }
+      ]
+    },
+    {
+      q: "What's your timeline for a first security role?",
+      opts: [
+        { t: "I need a job soon after graduating", s: "Accessibility matters most right now", why: "you need a job quickly", w: { soc: 3, grc: 3 } },
+        { t: "I can build skills for 6–18 months", s: "Willing to take a stepping-stone job meanwhile", why: "you can invest time building skills", w: { pentest: 2, appsec: 2, eng: 2, dfir: 1, cti: 1 } },
+        { t: "I'm aiming for a niche specialty", s: "Happy to play a long game", why: "you're aiming for a niche specialty", w: { malware: 3, cti: 2, dfir: 1 } }
+      ]
+    }
+  ];
+
+  // Quiz weights for the three later-added paths, per question and option (same order as QUIZ).
+  var EXTRA_W = [
+    [{ exploit: 2 }, { hunt: 2 }, { iam: 1 }, { hunt: 1, exploit: 1 }, { iam: 2 }],
+    [{ exploit: 3 }, { hunt: 2, iam: 1 }, { iam: 2 }],
+    [{ hunt: 1 }, { hunt: 2, iam: 2, exploit: 2 }, { iam: 1 }],
+    [{ exploit: 3, hunt: 1 }, { hunt: 2, iam: 1 }, { iam: 2 }],
+    [{ iam: 2 }, { hunt: 2 }, { exploit: 3 }]
+  ];
+  EXTRA_W.forEach(function (qs, qi) {
+    qs.forEach(function (w, oi) { Object.keys(w).forEach(function (k) { QUIZ[qi].opts[oi].w[k] = w[k]; }); });
+  });
+
+  var state = { step: 0, answers: [], matches: [], open: null, matchesOnly: false, cat: "all" };
+
+  /* ---------- helpers ---------- */
+  function $(sel) { return document.querySelector(sel); }
+  function pips(n, hue) {
+    var h = "";
+    for (var i = 1; i <= 5; i++) h += '<i class="' + (i <= n ? "on" : "") + '"></i>';
+    return '<span class="pips" style="--hue:' + hue + '" aria-label="' + n + ' of 5">' + h + "</span>";
+  }
+  var METER_LABELS = { entry: "Entry openings", coding: "Coding", pressure: "Pressure", burnout: "Burnout risk" };
+  function metersHtml(p) {
+    return '<div class="meters">' + Object.keys(METER_LABELS).map(function (k) {
+      return '<div class="meter"><span>' + METER_LABELS[k] + "</span>" + pips(p.meters[k], p.hue) + "</div>";
+    }).join("") + "</div>";
+  }
+  function li(arr) { return arr.map(function (x) { return "<li>" + x + "</li>"; }).join(""); }
+  var chevron = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+
+  /* ---------- cards ---------- */
+  function detailHtml(p) {
+    return '' +
+      '<div class="one-thing"><span class="ot-label">If you do only one thing this week</span><p>' + p.oneThing.t +
+        (p.oneThing.u ? ' <a href="' + p.oneThing.u + '" target="_blank" rel="noopener noreferrer">Open it →</a>' : '') + '</p></div>' +
+      '<div class="detail-grid">' +
+        '<div>' +
+          (p.spotlight ? '<div class="block"><p class="spotlight">' + p.spotlight + '</p></div>' : '') +
+          '<div class="block"><h4>What the day-to-day looks like</h4><ul>' + li(p.day) + '</ul></div>' +
+          '<div class="block"><h4>Core skills to build</h4><ul>' + li(p.skills) + '</ul>' +
+            '<p class="mindset"><b>Mindset it rewards:</b> ' + p.mindset + '</p></div>' +
+          '<div class="block"><h4>Honest trade-offs</h4><ul class="tradeoffs">' + li(p.trade) + '</ul></div>' +
+          '<div class="block"><h4>Interview questions you might hear</h4><div class="qa">' +
+            p.interview.map(function (q) {
+              return '<details><summary>' + q[0] + '</summary><p><b>What they\'re looking for:</b> ' + q[1] + '</p></details>';
+            }).join("") +
+          '</div></div>' +
+          '<div class="block"><p class="ai-note"><b>How AI is changing it:</b> ' + p.ai + '</p></div>' +
+        '</div>' +
+        '<div>' +
+          '<div class="block job-box">' +
+            '<div><div class="label">Realistic first job</div><p>' + p.firstJob + '</p></div>' +
+            '<div><div class="label">Also posted as</div><p>' + p.titles.join(" · ") + '</p></div>' +
+            (p.getIn ? '<div><div class="label">How people get in anyway</div><p>' + p.getIn + '</p></div>' : '') +
+            '<div><div class="label">Typical entry salary (US base)</div><div class="salary">' + p.salary + ' <span class="verify">' + COST_NOTE + '</span></div></div>' +
+          '</div>' +
+          '<div class="block"><h4>Cert roadmap, in order <span class="verify">' + COST_NOTE + '</span></h4><ol class="roadmap">' +
+            p.certs.map(function (c) {
+              return '<li><b>' + c.n + '</b><span class="cost">' + c.c + '</span><p>' + c.p + '</p></li>';
+            }).join("") +
+          '</ol></div>' +
+          '<div class="block"><h4>Free and cheap ways to start now</h4><ul class="res-list">' +
+            p.res.map(function (r) {
+              var name = r.u ? '<a href="' + r.u + '" target="_blank" rel="noopener noreferrer">' + r.n + '</a>' : '<b>' + r.n + '</b>';
+              return '<li>' + name + ' <span>— ' + r.d + '</span></li>';
+            }).join("") +
+          '</ul></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="block" style="margin-top:22px"><h4>Your first 90 days <span class="prog-count" id="prog-' + p.id + '">' + progText(p) + '</span></h4><div class="phases">' +
+        p.ninety.map(function (ph, i) {
+          return '<div class="phase"><h5>' + ph[0] + '</h5><ul class="checks">' + ph[1].map(function (t, j) {
+            var k = i + "-" + j;
+            return '<li><label><input type="checkbox" data-prog="' + p.id + '" value="' + k + '"' + (isDone(p.id, k) ? " checked" : "") + '> <span>' + t + '</span></label></li>';
+          }).join("") + '</ul></div>';
+        }).join("") +
+      '</div><p class="prog-note">Tick items off as you go. Your progress is saved in this browser only.</p></div>' +
+      '<div class="detail-actions">' +
+        '<button class="btn small" type="button" data-compare="' + p.id + '">Compare with another path</button>' +
+        '<button class="btn small ghost" type="button" data-close="' + p.id + '">Collapse</button>' +
+      '</div>';
+  }
+
+  function matchRank(id) {
+    for (var i = 0; i < state.matches.length; i++) if (state.matches[i].id === id) return i;
+    return -1;
+  }
+
+  function renderGrid() {
+    var list = PATHS.slice();
+    var hasMatches = state.matches.length > 0;
+    if (hasMatches) {
+      list.sort(function (a, b) {
+        var ra = matchRank(a.id), rb = matchRank(b.id);
+        if (ra === -1) ra = 99; if (rb === -1) rb = 99;
+        return ra - rb;
+      });
+    }
+    var labels = ["Best fit", "Strong fit", "Worth a look"];
+    $("#grid").innerHTML = list.map(function (p) {
+      var r = matchRank(p.id);
+      var isOpen = state.open === p.id;
+      var cls = "card" + (r > -1 ? " is-match" : "") + (isOpen ? " open" : "") +
+        (hasMatches && r === -1 && !isOpen ? " dim" : "");
+      if (state.matchesOnly && hasMatches && r === -1 && !isOpen) return "";
+      if (state.cat !== "all" && p.cat !== state.cat && !isOpen) return "";
+      return '<article class="' + cls + '" id="path-' + p.id + '" style="--hue:' + p.hue + '">' +
+        (r > -1 ? '<span class="match-badge">' + labels[r] + '</span>' : '') +
+        '<button class="card-head" type="button" aria-expanded="' + isOpen + '" aria-controls="detail-' + p.id + '" data-toggle="' + p.id + '">' +
+          '<div class="card-title-row"><span class="monogram" aria-hidden="true">' + p.mono + '</span>' +
+            '<div><div class="eyebrow">' + CATS[p.cat] + '</div><h3>' + p.name + '</h3><p class="tagline">' + p.tagline + '</p></div></div>' +
+          metersHtml(p) +
+          (p.getIn ? '<p class="getin">Few direct openings, but there are proven ways in. See the full guide.</p>' : '') +
+          '<div class="card-meta"><span>Entry: <b>' + p.salary + '</b></span>' +
+            '<span class="progf" id="progf-' + p.id + '">' + progText(p) + '</span>' +
+            '<span class="expand-hint">' + (isOpen ? "Hide details" : "Full guide") + chevron + '</span></div>' +
+        '</button>' +
+        '<div class="detail" id="detail-' + p.id + '"' + (isOpen ? "" : " hidden") + '>' + (isOpen ? detailHtml(p) : "") + '</div>' +
+      '</article>';
+    }).join("");
+
+    var tb = $("#gridToolbar");
+    var catChips = [["all", "All (" + PATHS.length + ")"]].concat(Object.keys(CATS).map(function (k) {
+      var n = PATHS.filter(function (p) { return p.cat === k; }).length;
+      return [k, CATS[k] + " (" + n + ")"];
+    })).map(function (c) {
+      return '<button class="chip-toggle" type="button" data-cat="' + c[0] + '" aria-pressed="' + (state.cat === c[0]) + '">' + c[1] + '</button>';
+    }).join("");
+    tb.innerHTML = catChips + (hasMatches
+      ? '<span class="sep" aria-hidden="true"></span>' +
+        '<button class="chip-toggle" type="button" id="matchesOnly" aria-pressed="' + state.matchesOnly + '">My matches only</button>' +
+        '<button class="chip-toggle" type="button" id="clearMatches">Clear quiz results</button>'
+      : '');
+    if (state.open) glossify(document.getElementById("detail-" + state.open));
+  }
+
+  function openCard(id, scroll) {
+    state.open = state.open === id && !scroll ? null : id;
+    renderGrid();
+    if (state.open) {
+      var el = document.getElementById("path-" + id);
+      if (el) el.scrollIntoView({ block: "start" });
+    }
+  }
+
+  /* ---------- quiz ---------- */
+  function renderQuiz() {
+    var panel = $("#quizPanel");
+    if (state.step >= QUIZ.length) { renderResults(); return; }
+    var Q = QUIZ[state.step];
+    var pct = Math.round((state.step / QUIZ.length) * 100);
+    panel.innerHTML =
+      '<div class="progress" aria-hidden="true"><span style="width:' + pct + '%"></span></div>' +
+      '<div class="q-step">Question ' + (state.step + 1) + ' of ' + QUIZ.length + '</div>' +
+      '<h3 class="q-title" tabindex="-1" id="qTitle">' + Q.q + '</h3>' +
+      '<div class="options" role="group" aria-labelledby="qTitle">' +
+        Q.opts.map(function (o, i) {
+          var sel = state.answers[state.step] === i;
+          return '<button type="button" class="option' + (sel ? " selected" : "") + '" data-opt="' + i + '" aria-pressed="' + sel + '"><b>' + o.t + '</b><small>' + o.s + '</small></button>';
+        }).join("") +
+      '</div>' +
+      '<div class="quiz-foot">' +
+        '<button class="btn small ghost" type="button" id="qBack"' + (state.step === 0 ? " disabled" : "") + '>← Back</button>' +
+        '<button class="btn small ghost" type="button" id="qSkip">Skip quiz and browse</button>' +
+      '</div>';
+    var t = document.getElementById("qTitle"); if (t) t.focus({ preventScroll: true });
+  }
+
+  function score() {
+    var scores = {}, reasons = {};
+    PATHS.forEach(function (p) { scores[p.id] = 0; reasons[p.id] = []; });
+    state.answers.forEach(function (ai, qi) {
+      if (ai == null) return;
+      var o = QUIZ[qi].opts[ai];
+      Object.keys(o.w).forEach(function (id) {
+        scores[id] += o.w[id];
+        if (o.w[id] >= 2) reasons[id].push(o.why);
+      });
+    });
+    return PATHS.map(function (p) { return { id: p.id, s: scores[p.id], why: reasons[p.id] }; })
+      .filter(function (x) { return x.s > 0; })
+      .sort(function (a, b) { return b.s - a.s || PATHS.indexOf(BY_ID[a.id]) - PATHS.indexOf(BY_ID[b.id]); })
+      .slice(0, 3);
+  }
+
+  function joinReasons(arr) {
+    if (!arr.length) return "it partly overlaps with your answers";
+    if (arr.length === 1) return arr[0];
+    return arr.slice(0, -1).join(", ") + " and " + arr[arr.length - 1];
+  }
+
+  function renderResults() {
+    state.matches = score();
+    var labels = ["Best fit", "Strong fit", "Worth a look"];
+    $("#quizPanel").innerHTML =
+      '<div class="progress" aria-hidden="true"><span style="width:100%"></span></div>' +
+      '<div class="results">' +
+        '<h3 tabindex="-1" id="resTitle">Your best-fit paths</h3>' +
+        '<p>This is a starting point, not a verdict. Read the trade-offs, try a beginner lab on each path and see which one you want to keep doing. Your matches are highlighted in the grid below.</p>' +
+        '<div class="match-list">' +
+          state.matches.map(function (m, i) {
+            var p = BY_ID[m.id];
+            return '<div class="match' + (i === 0 ? " top" : "") + '">' +
+              '<div class="match-head"><h4>' + p.name + '</h4><span class="fit">' + labels[i] + '</span></div>' +
+              '<p>Why: ' + joinReasons(m.why) + '. ' + p.tagline + '</p>' +
+              '<p><b style="color:var(--text)">First job:</b> ' + p.firstJob.split(".")[0] + '.</p>' +
+              '<div class="match-actions"><button class="btn small primary" type="button" data-goto="' + p.id + '">Open full guide</button></div>' +
+            '</div>';
+          }).join("") +
+        '</div>' +
+        tryoutHtml() +
+        '<div class="quiz-foot">' +
+          '<button class="btn small ghost" type="button" id="qRetake">↺ Retake quiz</button>' +
+          (state.matches.length > 1 ? '<button class="btn small" type="button" id="qCompareTop">Compare my top two</button>' : '') +
+        '</div>' +
+      '</div>';
+    renderGrid();
+    glossify($("#quizPanel"));
+    var t = document.getElementById("resTitle"); if (t) t.focus({ preventScroll: true });
+  }
+
+  function tryoutHtml() {
+    var top = state.matches.slice(0, 2).map(function (m) { return BY_ID[m.id]; });
+    if (!top.length) return "";
+    return '<div class="tryout"><h4>Your two-week try-out</h4>' +
+      '<p>Don\'t decide yet. Spend a week on each of your top ' + (top.length > 1 ? "two" : "match") + ', then notice which one you looked forward to and lost track of time doing.</p><ol>' +
+      top.map(function (p, i) {
+        return '<li><b>Week ' + (i + 1) + ' · ' + p.short + ':</b> ' + p.oneThing.t + ' Then try one more resource from its card.</li>';
+      }).join("") +
+      '</ol><p>Whichever you pick, the fundamentals carry over, and you can switch later.</p></div>';
+  }
+
+  /* ---------- switch map ---------- */
+  function renderMoves() {
+    $("#moves").innerHTML = MOVES.map(function (m) {
+      return '<div class="panel move"><div class="from">' + m[0] + '</div><div class="arrow" aria-hidden="true">→</div><div class="to">' +
+        m[1].map(function (id) { return '<button class="chip-link" type="button" data-goto="' + id + '">' + BY_ID[id].short + '</button>'; }).join("") +
+        (m[2] ? '<span class="note">' + m[2] + '</span>' : '') + '</div></div>';
+    }).join("");
+  }
+
+  /* ---------- glossary ---------- */
+  function glossify(root) {
+    if (!root || !document.createTreeWalker) return;
+    var seen = {};
+    root.querySelectorAll(".gloss").forEach(function (g) { seen[g.getAttribute("data-k")] = 1; });
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (node) {
+      var parent = node.parentElement;
+      if (!parent || parent.closest(GLOSS_SKIP)) return;
+      var text = node.nodeValue, m, last = 0, frag = null;
+      GLOSS_RE.lastIndex = 0;
+      while ((m = GLOSS_RE.exec(text))) {
+        var k = -1;
+        for (var i = 0; i < GLOSS_EXACT.length; i++) if (GLOSS_EXACT[i].test(m[0])) { k = i; break; }
+        if (k < 0 || seen[k]) continue;
+        seen[k] = 1;
+        frag = frag || document.createDocumentFragment();
+        frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        var ab = document.createElement("abbr");
+        ab.className = "gloss"; ab.tabIndex = 0;
+        ab.setAttribute("data-k", k); ab.setAttribute("data-def", GLOSS[k][1]);
+        ab.textContent = m[0];
+        frag.appendChild(ab);
+        last = m.index + m[0].length;
+      }
+      if (frag) { frag.appendChild(document.createTextNode(text.slice(last))); parent.replaceChild(frag, node); }
+    });
+  }
+
+  var tip = document.createElement("div");
+  tip.className = "tip"; tip.id = "gloss-tip"; tip.setAttribute("role", "tooltip");
+  document.body.appendChild(tip);
+  function showTip(el) {
+    tip.textContent = el.getAttribute("data-def");
+    tip.style.display = "block";
+    var r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    var left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
+    var top = r.bottom + 8;
+    if (top + h > window.innerHeight - 8) top = r.top - h - 8;
+    tip.style.left = left + "px"; tip.style.top = top + "px";
+    el.setAttribute("aria-describedby", "gloss-tip");
+  }
+  function hideTip() { tip.style.display = "none"; }
+  function glossFrom(e) { return e.target && e.target.closest ? e.target.closest(".gloss") : null; }
+  document.addEventListener("mouseover", function (e) { var g = glossFrom(e); if (g) showTip(g); });
+  document.addEventListener("mouseout", function (e) { if (glossFrom(e)) hideTip(); });
+  document.addEventListener("focusin", function (e) { var g = glossFrom(e); if (g) showTip(g); else hideTip(); });
+  document.addEventListener("focusout", function (e) { if (glossFrom(e)) hideTip(); });
+  window.addEventListener("scroll", hideTip, { passive: true });
+
+  function startQuiz() {
+    state.step = 0; state.answers = [];
+    $("#quiz").hidden = false;
+    renderQuiz();
+    $("#quiz").scrollIntoView({ block: "start" });
+  }
+
+  /* ---------- compare ---------- */
+  function fillSelects() {
+    var opts = PATHS.map(function (p) { return '<option value="' + p.id + '">' + p.name + '</option>'; }).join("");
+    $("#cmpA").innerHTML = opts; $("#cmpB").innerHTML = opts;
+    $("#cmpA").value = "pentest"; $("#cmpB").value = "soc";
+  }
+  function renderCompare() {
+    var a = BY_ID[$("#cmpA").value], b = BY_ID[$("#cmpB").value];
+    var rows = [
+      ["", function (p) { return p.short + "<small>" + p.tagline + "</small>"; }, true],
+      ["Category", function (p) { return CATS[p.cat]; }],
+      ["First job", function (p) { return p.firstJob; }],
+      ["Also posted as", function (p) { return p.titles.join(", "); }],
+      ["Entry salary (US)", function (p) { return "<b>" + p.salary + '</b> <span class="verify">' + COST_NOTE + "</span>"; }],
+      ["Entry openings", function (p) { return pips(p.meters.entry, p.hue); }],
+      ["Coding", function (p) { return pips(p.meters.coding, p.hue); }],
+      ["Pressure / on-call", function (p) { return pips(p.meters.pressure, p.hue); }],
+      ["Burnout risk", function (p) { return pips(p.meters.burnout, p.hue); }],
+      ["Day-to-day", function (p) { return "<ul>" + li(p.day.slice(0, 3)) + "</ul>"; }],
+      ["Mindset", function (p) { return p.mindset; }],
+      ["Cert order", function (p) { return "<ol>" + li(p.certs.map(function (c) { return c.n + ' <span class="cost">' + c.c + "</span>"; })) + "</ol>"; }],
+      ["Start with", function (p) { return p.res.slice(0, 3).map(function (r) { return r.n; }).join(", "); }],
+      ["Biggest trade-off", function (p) { return p.trade[0]; }],
+      ["AI impact", function (p) { return p.ai; }]
+    ];
+    $("#cmpTable").innerHTML = rows.map(function (r) {
+      var head = r[2];
+      return '<div class="rl' + (r[0] ? "" : " blank") + (head ? " ch" : "") + '">' + r[0] + '</div>' +
+        '<div class="' + (head ? "ch" : "") + '" style="--hue:' + a.hue + '">' + r[1](a) + '</div>' +
+        '<div class="' + (head ? "ch" : "") + '" style="--hue:' + b.hue + '">' + r[1](b) + '</div>';
+    }).join("");
+    glossify($("#cmpTable"));
+  }
+  function compareWith(id, other) {
+    $("#cmpA").value = id;
+    if (other) $("#cmpB").value = other;
+    else if ($("#cmpB").value === id) $("#cmpB").value = PATHS[(PATHS.indexOf(BY_ID[id]) + 1) % PATHS.length].id;
+    renderCompare();
+    goTab("compare");
+    $("#cmpB").focus({ preventScroll: true });
+  }
+
+  /* ---------- theme ---------- */
+  function applyTheme(t) {
+    if (t) document.documentElement.setAttribute("data-theme", t);
+    else document.documentElement.removeAttribute("data-theme");
+  }
+  try { applyTheme(localStorage.getItem("cpf-theme")); } catch (e) {}
+  $("#themeBtn").addEventListener("click", function () {
+    var cur = document.documentElement.getAttribute("data-theme");
+    if (!cur) cur = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    var next = cur === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem("cpf-theme", next); } catch (e) {}
+  });
+
+  /* ---------- events ---------- */
+  $("#startQuiz").addEventListener("click", startQuiz);
+
+  $("#quizPanel").addEventListener("click", function (e) {
+    var opt = e.target.closest("[data-opt]");
+    if (opt) {
+      state.answers[state.step] = +opt.getAttribute("data-opt");
+      state.step++;
+      renderQuiz();
+      return;
+    }
+    var goto = e.target.closest("[data-goto]");
+    if (goto) { openCard(goto.getAttribute("data-goto"), true); return; }
+    var id = e.target.closest("button") && e.target.closest("button").id;
+    if (id === "qBack" && state.step > 0) { state.step--; renderQuiz(); }
+    if (id === "qSkip") { $("#quiz").hidden = true; $("#paths").scrollIntoView({ block: "start" }); }
+    if (id === "qRetake") { startQuiz(); }
+    if (id === "qCompareTop") { compareWith(state.matches[0].id, state.matches[1].id); }
+  });
+
+  $("#grid").addEventListener("click", function (e) {
+    var t = e.target.closest("[data-toggle]");
+    if (t) { openCard(t.getAttribute("data-toggle"), false); return; }
+    var c = e.target.closest("[data-compare]");
+    if (c) { compareWith(c.getAttribute("data-compare")); return; }
+    var x = e.target.closest("[data-close]");
+    if (x) { var id = x.getAttribute("data-close"); state.open = null; renderGrid(); var el = document.getElementById("path-" + id); if (el) { el.scrollIntoView({ block: "nearest" }); el.querySelector(".card-head").focus({ preventScroll: true }); } }
+  });
+
+  $("#gridToolbar").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.hasAttribute("data-cat")) { state.cat = b.getAttribute("data-cat"); state.open = null; renderGrid(); return; }
+    if (b.id === "matchesOnly") { state.matchesOnly = !state.matchesOnly; renderGrid(); }
+    if (b.id === "clearMatches") { state.matches = []; state.matchesOnly = false; $("#quiz").hidden = true; renderGrid(); }
+  });
+
+  $("#cmpA").addEventListener("change", renderCompare);
+  $("#cmpB").addEventListener("change", renderCompare);
+
+  $("#grid").addEventListener("change", function (e) {
+    var cb = e.target.closest("[data-prog]"); if (!cb) return;
+    var id = cb.getAttribute("data-prog"), k = cb.value, arr = PROG[id] || [];
+    if (cb.checked) { if (arr.indexOf(k) < 0) arr.push(k); }
+    else arr = arr.filter(function (x) { return x !== k; });
+    PROG[id] = arr;
+    try { localStorage.setItem("cpf-progress", JSON.stringify(PROG)); } catch (err) {}
+    var txt = progText(BY_ID[id]);
+    ["prog-", "progf-"].forEach(function (pre) { var el = document.getElementById(pre + id); if (el) el.textContent = txt; });
+  });
+
+  $("#switch").addEventListener("click", function (e) {
+    var g = e.target.closest("[data-goto]");
+    if (!g) return;
+    history.pushState(null, "", "#paths");
+    route();
+    openCard(g.getAttribute("data-goto"), true);
+  });
+
+  /* ---------- tabs ---------- */
+  function showTab(name) {
+    document.querySelectorAll("[data-tab]").forEach(function (el) {
+      el.classList.toggle("tab-hidden", el.getAttribute("data-tab") !== name);
+    });
+    document.querySelectorAll(".tabrow a").forEach(function (a) {
+      if (a.getAttribute("data-tabname") === name) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    hideTip();
+  }
+  function route() {
+    var h = location.hash.slice(1);
+    var target = h ? document.getElementById(h) : null;
+    var panel = target ? target.closest("[data-tab]") : null;
+    var tab = panel ? panel.getAttribute("data-tab") : "home";
+    showTab(tab);
+    if (tab === "home" && target && panel) target.scrollIntoView({ block: "start" });
+    else window.scrollTo(0, 0);
+  }
+  function goTab(name) {
+    if (location.hash === "#" + name) route();
+    else location.hash = name;
+  }
+  window.addEventListener("hashchange", route);
+
+  fillSelects();
+  renderMoves();
+  renderGrid();
+  renderCompare();
+  ["#switch", "#jobs", "#foundations", "#ladder"].forEach(function (s) { glossify($(s)); });
+  route();
+})();
+</script>
+</body>
+</html>
